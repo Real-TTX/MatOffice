@@ -129,6 +129,7 @@ All variables are optional and set by Mattiverse; MatOffice does its whole job w
 
 | Variable | What it does |
 |---|---|
+| `MATOFFICE_ADMIN_PASSWORD` | a headless install. While there is no user, the administrator `admin@matoffice.local` is created with this password at the start (at least 10 characters), so the registration is closed from the start. Mattiverse sets a generated value. Empty = as before: the first account that registers is the administrator |
 | `MAT_API_KEY` | the key of `/api` for a broker (Mattiverse) |
 | `MATIDENTITY_AUTHORITY`, `_CLIENT_ID`, `_CLIENT_SECRET`, `_INTERNAL_URL` | sign-in through MatIdentity |
 | `MATSMTP_HOST`, `_PORT`, `_USERNAME`, `_PASSWORD`, `_FROM`, `_TLS` | mail through MatSMTP |
