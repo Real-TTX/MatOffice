@@ -163,6 +163,10 @@
         </form>
     </div>
 
+    @* The menus of MatOffice in the bar of a shell that shows it in a window (MatOS: its status bar, like the menu bar of a Mac; Services/AppMenus). matui.js gives them to
+       the shell; MatPlatform's MatAppMenuTagHelper names the shells (data-app-shell from MAT_FRAME_ANCESTORS). *@
+    <template data-app-menu>@Html.Raw(AppMenus.ToJson(AppMenus.For(Me.IsAdmin)))</template>
+
     @* the anti-forgery token of the page: the scripts send it with their requests *@
     <form hidden data-page-token>@Html.AntiForgeryToken()</form>
 

@@ -38,5 +38,7 @@
   "Shell.Area.Documents": { "en": "Documents", "de": "Dokumente" },
   "Settings.Documents": { "en": "Documents", "de": "Dokumente" },
   "Settings.PaperSize": { "en": "Paper size of new documents", "de": "Papierformat neuer Dokumente" },
-  "Settings.PaperSize.Hint": { "en": "Each document keeps its own page setup; it can be changed in the layout of the document.", "de": "Jedes Dokument behält seine eigene Seiteneinrichtung; sie lässt sich im Layout des Dokuments ändern." }
+  "Settings.PaperSize.Hint": { "en": "Each document keeps its own page setup; it can be changed in the layout of the document.", "de": "Jedes Dokument behält seine eigene Seiteneinrichtung; sie lässt sich im Layout des Dokuments ändern." },
+  "AppMenu.File": { "en": "File", "de": "Datei" },
+  "AppMenu.Go": { "en": "Go", "de": "Gehe zu" }
 }
