@@ -8,7 +8,7 @@
     var e = (MatOffice.Pages.EditorPage)ViewData["Editor"]!;
 }
 <!DOCTYPE html>
-<html @ClientTexts.RootAttributes() data-app="@Ui.AppId" data-kind="@e.Slug" data-scheme="@(user?.Scheme ?? "standard")" data-theme="@theme">
+<html @ClientTexts.RootAttributes() data-app="@Ui.AppId" data-look="airy" data-kind="@e.Slug" data-scheme="@(user?.Scheme ?? "standard")" data-theme="@theme">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
