@@ -13,7 +13,7 @@ in the **Connections** area (`/Admin/Connections`). Part of the Mat family: sign
 **Mattiverse** (MatPlatform 2.2: bindings, Connections, launchers and widgets for its home screen; all optional, switched on by environment variables).
 
 Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages**, EF Core + **PostgreSQL**, the **MatUi** toolkit of the sister project MatDesign (`wwwroot/matui`,
-release 0.9.3, copied: never edit by hand), plain JavaScript ES modules without a build step. File formats: **DocumentFormat.OpenXml**, **ClosedXML**,
+release 0.13.0, copied: never edit by hand), plain JavaScript ES modules without a build step. File formats: **DocumentFormat.OpenXml**, **ClosedXML**,
 **HtmlSanitizer**. Docker-first. Web port **4820** (pgAdmin 4821, local Postgres 4822). UI languages: English and German (catalog in `Resources/Texts/*.json`).
 Accent: office blue `#205a8e` (white text 7.2:1; links, hover and the dark variant derived by MatUi, dark text on the dark variant 4.8:1). Logo: four quarters of a circle (`docs/logo`). The apps: Docs `#185abd`, Sheets `#107c41`, Slides `#c43e1c`, Base `#a4373a`.
 
@@ -31,6 +31,7 @@ Accent: office blue `#205a8e` (white text 7.2:1; links, hover and the dark varia
 - **Migrations:** `dotnet ef migrations add <Name> -p src/MatOffice -o Data/Migrations` (local tool in `dotnet-tools.json`; a design-time factory exists). Applied at start-up.
 - **Updating MatUi:** take the release of MatDesign (`origin/main`): the CSS is the parts of `src/MatUi/wwwroot/css` joined in the order of the first line of `matui.css`;
   `matui.js`, `matui.boot.js`, `matui-icons.svg` as they are.
+- **Look:** The look is `airy` (`data-look` on `<html>` in every layout, MatDesign rule COLOR-12).
 - Write files with the editor tools, not with shell heredocs that contain apostrophes or backslashes.
 
 ## Map
