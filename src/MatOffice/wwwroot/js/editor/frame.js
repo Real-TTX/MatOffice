@@ -9,6 +9,7 @@
    ctx: { doc, readOnly, work, ribbon, status, session, changed(), t, ... } – see the README of the editors (docs/EDITORS.md). */
 import { t, el, icon, request, toast, download, dialog, keyLabel, mod, stamp, token } from './util.js';
 import { EditorSession } from './session.js';
+import { ShellMenus } from './shellmenus.js';
 
 const root = document.getElementById('mo-editor');
 const config = root ? { ...root.dataset } : {};
@@ -46,6 +47,9 @@ export async function startEditor(app) {
   titleBar(doc, session, readOnly);
   const backstage = new Backstage(doc, app, session);
   ribbon.fileTab = () => backstage.open('info');
+  // the menus in a shell's bar (MatOS's status bar), built from the ribbon and the backstage and sent again after every refresh of the ribbon (shellmenus.js)
+  const shellMenus = new ShellMenus({ ribbon, backstage, session, app, doc, config, print });
+  ribbon.changed = () => shellMenus.update();
   versionBanner(doc);
   hostBanner(doc);
 
@@ -297,6 +301,7 @@ class Ribbon {
     for (const update of this.updaters) {
       try { update(); } catch { /* one control must not stop the others */ }
     }
+    this.changed?.();
   }
 
   canRun(item) { return !(item.edit !== false && this.readOnly) && !item.disabled?.(); }

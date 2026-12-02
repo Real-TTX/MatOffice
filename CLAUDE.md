@@ -10,10 +10,10 @@ like PowerPoint) and **Base** (desktop databases, like Access). Documents live i
 copied and lie 30 days in the trash. Word/Excel/PowerPoint/CSV files are imported and exported. MatOffice **provides `office.edit`**: connected apps (hosts,
 MatDrive first) open their own files in the editors with an API key (WOPI-like, `Services/Hosts`); a host is the binding of the capability, made by Mattiverse or by hand
 in the **Connections** area (`/Admin/Connections`). Part of the Mat family: sign-in through **MatIdentity**, mail through **MatSMTP**, the platform contract 2 for
-**Mattiverse** (MatPlatform 2.2: bindings, Connections, launchers and widgets for its home screen; all optional, switched on by environment variables).
+**Mattiverse** (MatPlatform 2.5: bindings, Connections, launchers and widgets for its home screen; all optional, switched on by environment variables).
 
 Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages**, EF Core + **PostgreSQL**, the **MatUi** toolkit of the sister project MatDesign (`wwwroot/matui`,
-release 0.13.0, copied: never edit by hand), plain JavaScript ES modules without a build step. File formats: **DocumentFormat.OpenXml**, **ClosedXML**,
+release 0.13.1 (with MatUi.appMenu for the menus in a shell), copied: never edit by hand), plain JavaScript ES modules without a build step. File formats: **DocumentFormat.OpenXml**, **ClosedXML**,
 **HtmlSanitizer**. Docker-first. Web port **4820** (pgAdmin 4821, local Postgres 4822). UI languages: English and German (catalog in `Resources/Texts/*.json`).
 Accent: office blue `#205a8e` (white text 7.2:1; links, hover and the dark variant derived by MatUi, dark text on the dark variant 4.8:1). Logo: four quarters of a circle (`docs/logo`). The apps: Docs `#185abd`, Sheets `#107c41`, Slides `#c43e1c`, Base `#a4373a`.
 
@@ -56,10 +56,12 @@ src/MatOffice
                              convert, write back on every save with If-Match; 412 = changed at the host), HostEndpoints (/api/provides/office.edit/formats|new|sessions and
                              the same under the old /api/v1/host, with Authorization: Bearer mo_…, mapped outside MatPlatform's /api group; /live/host/{token} for the editor)
   Services/Accounts/         static too: Profiles (own account, paper size), UserAdmin (administrators only; the last administrator stays)
+  Services/AppMenus         the menus of the list pages in a shell's bar (MatOS's status bar): MatOffice, File, Go; _Layout writes them into <template data-app-menu>,
+                             MatPlatform's MatAppMenuTagHelper adds data-app-shell from MAT_FRAME_ANCESTORS (the editors build theirs: js/editor/shellmenus.js)
   Services/Mail/MailService  MatSMTP through MailKit, queued in the background; off unless MATSMTP_HOST is set
   Services/Auth/             CurrentUser, PasswordService, SessionService (sessions in the DB), AccountService, ExternalSignInService (MatIdentity), AccountDataService (GDPR export/erase)
   Services/                  Ui (icons, logo, bytes), MenuService, InstanceService (numbers, settings, housekeeping), ListModels (toolbar, pager), Dates, Assets (sprites, per editor icons-<slug>.svg)
-  MatPlatform/               copy of the shared package MatPlatform 2.2 (MatDesign, `node <MatDesign>/tools/matplatform-copy.js src/MatOffice`): platform contract 2, bindings
+  MatPlatform/               copy of the shared package MatPlatform 2.5 (MatDesign, `node <MatDesign>/tools/matplatform-copy.js src/MatOffice`): platform contract 2, bindings
                              (/api/bindings, IMatBindingHandler), the Connections area (<mat-connections />, its form at /api/connections/form, data in <DataDirectory>/matplatform),
                              MatIdentity sign-in, back-channel logout, MAT_FRAME_ANCESTORS, MatSmtpSettings. Never edit here.
   Platform/                  MatOfficePlatform (tiles, settings, actions, provides office.edit, consumes identity.oidc + mail.smtp, launchers Docs/Sheets/Slides/Base with
@@ -70,7 +72,8 @@ src/MatOffice
                              /Admin/Hosts redirects to Connections), Account/, About,
                              Shared/ (_Layout, _LayoutEditor = the frame of the editors, _DocumentTabs)
   Resources/Texts/           the text catalog (en + de), one file per area; Js*.json = texts of the scripts (key Js.*)
-  wwwroot/js/editor/         the shared frame of the editors: frame.js (title bar, ribbon builder, backstage, status bar, popovers, palette), session.js (load, autosave,
+  wwwroot/js/editor/         the shared frame of the editors: frame.js (title bar, ribbon builder, backstage, status bar, popovers, palette), shellmenus.js (the ribbon and the
+                             backstage as the menus of a shell's bar: MatOS's status bar, sent through MatUi.appMenu after every refresh of the ribbon), session.js (load, autosave,
                              conflicts, offline queue, polling), util.js (t, el, icon, request, dialog, History …) – contract in docs/EDITORS.md
   wwwroot/js/<app>/          the editors (app.js = entry): docs, sheets, slides, base
   wwwroot/css/               app.css (accent, start row, gallery; prefix mo-), editor.css (the frame), <app>.css (the work area of each editor)

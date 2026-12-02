@@ -66,6 +66,10 @@
     @* markup a page adds for its editor (rarely needed: the editors build their dialogs in script) *@
     @RenderBody()
 
+    @* The menus of the editor in a shell's bar (MatOS's status bar): built from the ribbon in the browser (js/editor/shellmenus.js, MatUi.appMenu.set); the template only
+       names the shells, which MatPlatform's MatAppMenuTagHelper writes (data-app-shell from MAT_FRAME_ANCESTORS). *@
+    <template data-app-menu>{"menus":[]}</template>
+
     @* the anti-forgery token of the page: the scripts send it with their requests *@
     <form hidden data-page-token>@Html.AntiForgeryToken()</form>
     @ClientTexts.Script()

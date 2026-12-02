@@ -94,6 +94,13 @@ everywhere on the page; `global: false` leaves it to inputs while one has the fo
 actions that change nothing – copy, zoom, print, find), `disabled()`, `hidden()`. `size: 'large'` is the big button with its label below the icon.
 The tab **File** comes first by itself (the backstage). The tab labels and group labels are words of the app (`Home`, `Insert`, `Layout` …).
 
+**The menus in a shell's bar.** When MatOS shows the editor in a window, the ribbon is also its menus in MatOS's status bar, like the menu bar of a Mac
+(`editor/shellmenus.js`, MatDesign docs/PLATFORM.md "The menus of the window in front"): *MatOffice* (about, the start, back), *File* (save, print, the
+sections of the backstage), then one menu per tab with its `button`s and `toggle`s (a toggle as a check item: `active()`), its `menu`s, `split`s and `gallery`s as
+submenus, a line between the groups (a tab with more than 40 entries gets a submenu per group). `select`, `combo`, `number`, `color` and `custom` stay in the
+ribbon. An entry is disabled by the ribbon's own rule (`edit`, `disabled()`), carries the `key` as its shortcut, and runs as a click on the ribbon would. The menus are
+sent again after every `ribbon.refresh()` (only when they changed): an app needs nothing for it but a `label` on what it wants in the menus.
+
 ## The content and the server
 
 The content is one JSON object; its shape is the app's (documented in the handler and here below when it is built). The server never trusts it:
