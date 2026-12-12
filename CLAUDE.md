@@ -26,7 +26,7 @@ Accent: office blue `#205a8e` (white text 7.2:1; links, hover and the dark varia
   Pure JavaScript modules of the editors (no DOM) have Node tests in `tests/js/<app>/` (all: `node --test "tests/js/**/*.test.mjs"`).
 - **Run / test the app: always rebuild the container** (`./scripts/redeploy.ps1`, `-Clean` for empty volumes). CSS, JS and cshtml are baked into the image.
 - **Test account (always):** `admin@example.com` / `Start12345` – the first account of a fresh stack (it becomes the administrator).
-- **Real tests are end to end in a browser** (Playwright with the installed Edge, `channel: 'msedge'`): create a document of each app, edit it with mouse and keyboard, reload,
+- **Real tests are end to end in a browser** (Playwright's own headless shell via `__launchTarget()`): create a document of each app, edit it with mouse and keyboard, reload,
   offline, a phone (390 px), dark mode, a version (read-only), a host session. Look at the screenshots.
 - **Migrations:** `dotnet ef migrations add <Name> -p src/MatOffice -o Data/Migrations` (local tool in `dotnet-tools.json`; a design-time factory exists). Applied at start-up.
 - **Updating MatUi:** take the release of MatDesign (`origin/main`): the CSS is the parts of `src/MatUi/wwwroot/css` joined in the order of the first line of `matui.css`;
