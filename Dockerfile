@@ -12,6 +12,8 @@ WORKDIR /src
 
 # Restore first (better layer caching).
 COPY ["global.json", "Directory.Build.props", "nuget.config", "./"]
+COPY ["src/MatOffice.Module.props", "src/"]
+COPY ["src/MatOffice.Web/MatOffice.Web.csproj", "src/MatOffice.Web/"]
 COPY ["src/MatOffice/MatOffice.csproj", "src/MatOffice/"]
 # MatUi comes from GitHub Packages, which wants a token (build secret nuget_auth_token: CI's GITHUB_TOKEN; never in a layer).
 RUN --mount=type=secret,id=nuget_auth_token,required=false \
