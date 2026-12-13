@@ -81,7 +81,7 @@ src/MatOffice.Web            THE product side as a Razor class library (MatDesig
   Office/                    OfficeFiles (a host's file read and converted for its editor, export), OfficeWeb (AddOfficeWeb, MapOfficeFileRoutes: /live/office/files/{token}
                              GET/revision/export/close; phase 2 of MatCloud docs/OFFICE-IN-MATCLOUD.md: to read only)
   Pages/                     Shared/_LayoutEditor (the frame of the editors; the host's optional partials _EditorHostHead/_EditorHostEnd), Shared/_OfficeMenu (MatCloud's menu),
-                             EditorPage, Office/Index (/Office), Office/Open (/Office/Open?file=: 404 without IOfficeFiles)
+                             EditorPage, OfficeHost/Index (/Office), OfficeHost/Open (/Office/Open?file=: 404 without IOfficeFiles; the folder is not Pages/Office: page paths are one namespace in a host, MatDrive.Web has Pages/Office)
   wwwroot/js/editor/         the shared frame of the editors: frame.js (title bar, ribbon builder, backstage, status bar, popovers, palette), shellmenus.js (the ribbon and the
                              backstage as the menus of a shell's bar: MatOS's status bar, sent through MatUi.appMenu after every refresh of the ribbon), session.js (load, autosave,
                              conflicts, offline queue, polling), util.js (t, el, icon, request, dialog, History …) – contract in docs/EDITORS.md

@@ -3,7 +3,7 @@ using MatOffice.Office;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace MatOffice.Pages.Office;
+namespace MatOffice.Pages.OfficeHost;
 
 /// <summary>The start of <c>/Office</c> in a host that hands over its files: what opens where. 404 without such a host.</summary>
 public sealed class IndexModel(IServiceProvider services) : PageModel

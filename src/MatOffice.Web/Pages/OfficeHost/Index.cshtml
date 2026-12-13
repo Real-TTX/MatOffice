@@ -1,0 +1,23 @@
+@page "/Office"
+@model MatOffice.Pages.OfficeHost.IndexModel
+@inject MatOffice.Hosting.IOfficeShell Shell
+@{
+    MatOffice.Office.OfficeWeb.UseLanguage(Shell);
+    Layout = Shell.PageLayout;
+    ViewData["Title"] = Text.T("Office.Home.Title");
+    ViewData["PageSub"] = Text.T("Office.Home.Sub");
+}
+@* The start of /Office in a host that hands over its files: what opens where. Only MatUi's classes (the host's sprite has no icons of MatOffice's editors). *@
+<section class="mat-card">
+    <div class="mat-card__body">
+        <p>@Text.T("Office.Home.Lead")</p>
+        <ul>
+            <li><strong>@Text.T("Office.App.Texts")</strong>: .docx</li>
+            <li><strong>@Text.T("Office.App.Tables")</strong>: .xlsx, .csv, .tsv</li>
+            <li><strong>@Text.T("Office.App.Presentations")</strong>: .pptx</li>
+        </ul>
+    </div>
+    <div class="mat-card__foot">
+        <p class="mat-muted">@Text.T("Office.Home.ReadOnly")</p>
+    </div>
+</section>

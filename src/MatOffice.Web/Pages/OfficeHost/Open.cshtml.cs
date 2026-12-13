@@ -3,7 +3,7 @@ using MatOffice.Office;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace MatOffice.Pages.Office;
+namespace MatOffice.Pages.OfficeHost;
 
 /// <summary>
 /// A host's file in its editor: <c>/Office/Open?file=&lt;the host's token&gt;</c> (MatCloud: a click on a file of the Drive). The page only says which editor and

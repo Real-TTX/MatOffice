@@ -5,7 +5,7 @@
     new version fails the run.
   -->
   <PropertyGroup>
-    <MatOfficeModuleVersion>1.0.0</MatOfficeModuleVersion>
+    <MatOfficeModuleVersion>1.0.1</MatOfficeModuleVersion>
     <MatCloudModulesVersion>1.4.0</MatCloudModulesVersion>
   </PropertyGroup>
 </Project>
