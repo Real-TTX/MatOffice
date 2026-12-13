@@ -27,7 +27,7 @@ public sealed class PlatformTests
     public void The_definition_is_valid(string language)
     {
         var definition = MatPlatformBuilder.Build(MatOfficePlatform.Describe, language);
-        var sprite = MatPlatformValidator.ReadSprite(Path.Combine(Root(), "src", "MatOffice", "wwwroot", "matui", "matui-icons.svg"));
+        var sprite = MatPlatformValidator.ReadSprite(Path.Combine(AppContext.BaseDirectory, "Fixtures", "MatUi", "matui-icons.svg"));
         Assert.Empty(MatPlatformValidator.Validate(definition, sprite));
         Assert.Equal(MatApiDefinition.ContractVersion, definition.Contract);
     }

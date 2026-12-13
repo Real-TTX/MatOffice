@@ -15,7 +15,7 @@ public sealed class Assets
     public Assets(IWebHostEnvironment env)
     {
         _env = env;
-        Sprite = Read(env, "matui/matui-icons.svg") + Read(env, "img/app-icons.svg");
+        Sprite = Read(env, MatUi.Razor.UiAssets.Sprite) + Read(env, "img/app-icons.svg");
         IconNames = System.Text.RegularExpressions.Regex.Matches(Sprite, "id=\"mat-i-([a-z0-9-]+)\"").Select(m => m.Groups[1].Value).ToHashSet();
     }
 

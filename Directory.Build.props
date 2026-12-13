@@ -39,4 +39,9 @@
     <InformationalVersion>local-$(BuildDate)</InformationalVersion>
   </PropertyGroup>
 
+  <!-- MatUi, the toolkit of MatDesign, from its NuGet package (nuget.config): raise the version to take a new one, never copy it into wwwroot. -->
+  <PropertyGroup>
+    <MatUiVersion>0.18.1</MatUiVersion>
+  </PropertyGroup>
+
 </Project>

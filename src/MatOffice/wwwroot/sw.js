@@ -8,7 +8,7 @@ const VERSION = 'matoffice-v5';
 const PAGES = 'mo-pages';
 const DOCUMENTS = 'mo-documents';
 const SHELL = [
-  '/offline.html', '/js/offline.js', '/matui/matui.css', '/matui/matui.js', '/css/app.css', '/css/editor.css', '/favicon.svg', '/img/icon-192.png', '/img/icon-512.png',
+  '/offline.html', '/js/offline.js', '/_content/MatUi/css/matui.tokens.css', '/_content/MatUi/css/matui.base.css', '/_content/MatUi/css/matui.shell.css', '/_content/MatUi/css/matui.controls.css', '/_content/MatUi/css/matui.forms.css', '/_content/MatUi/css/matui.pickers.css', '/_content/MatUi/css/matui.lists.css', '/_content/MatUi/css/matui.dialogs.css', '/_content/MatUi/css/matui.layout.css', '/_content/MatUi/css/matui.apps.css', '/_content/MatUi/js/matui.js', '/css/app.css', '/css/editor.css', '/favicon.svg', '/img/icon-192.png', '/img/icon-512.png',
   '/img/logo/matoffice-logo.svg', '/img/logo/matoffice-logo-dark.svg', '/manifest.webmanifest',
   '/js/editor/frame.js', '/js/editor/session.js', '/js/editor/util.js',
 ];
@@ -34,7 +34,7 @@ self.addEventListener('message', event => {
 });
 
 function isStatic(url) {
-  return /^\/(matui|css|js|img)\//.test(url.pathname) || url.pathname === '/favicon.svg' || url.pathname === '/manifest.webmanifest' || url.pathname === '/offline.html';
+  return /^\/(_content\/MatUi|css|js|img)\//.test(url.pathname) || url.pathname === '/favicon.svg' || url.pathname === '/manifest.webmanifest' || url.pathname === '/offline.html';
 }
 
 function isEditorPage(url) {

@@ -21,8 +21,11 @@
     <link rel="apple-touch-icon" href="~/img/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <script src="~/matui/matui.boot.js" asp-append-version="true"></script>
-    <link rel="stylesheet" href="~/matui/matui.css" asp-append-version="true" />
+    <script src="@MatUi.Razor.UiAssets.BootScript" asp-append-version="true"></script>
+    @foreach (var stylesheet in MatUi.Razor.UiAssets.Stylesheets)
+    {
+        <link rel="stylesheet" href="@stylesheet" asp-append-version="true" />
+    }
     <link rel="stylesheet" href="~/css/editor.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/@(e.Slug).css" asp-append-version="true" />
 </head>
@@ -73,7 +76,7 @@
     @* the anti-forgery token of the page: the scripts send it with their requests *@
     <form hidden data-page-token>@Html.AntiForgeryToken()</form>
     @ClientTexts.Script()
-    <script src="~/matui/matui.js" asp-append-version="true"></script>
+    <script src="@MatUi.Razor.UiAssets.Script" asp-append-version="true"></script>
     <script type="module" src="~/js/@(e.Slug)/app.js" asp-append-version="true"></script>
 </body>
 </html>

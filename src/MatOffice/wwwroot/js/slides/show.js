@@ -366,10 +366,11 @@ export class Show {
     d.documentElement.dataset.kind = 'slides';
     d.body.replaceChildren();
     d.body.className = 'mo-pv-body';
-    for (const href of ['/matui/matui.css', '/css/editor.css', '/css/slides.css']) {
+    // the stylesheets of this page (MatUi's parts, the frame, the slides), wherever the host serves them (/_content/… in MatCloud)
+    for (const sheet of document.querySelectorAll('link[rel="stylesheet"]')) {
       const link = d.createElement('link');
       link.rel = 'stylesheet';
-      link.href = new URL(href, location.href).href;
+      link.href = sheet.href;
       d.head.append(link);
     }
     ensureStyles(d);

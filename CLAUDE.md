@@ -12,8 +12,8 @@ MatDrive first) open their own files in the editors with an API key (WOPI-like, 
 in the **Connections** area (`/Admin/Connections`). Part of the Mat family: sign-in through **MatIdentity**, mail through **MatSMTP**, the platform contract 2 for
 **Mattiverse** (MatPlatform 2.5: bindings, Connections, launchers and widgets for its home screen; all optional, switched on by environment variables).
 
-Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages**, EF Core + **PostgreSQL**, the **MatUi** toolkit of the sister project MatDesign (`wwwroot/matui`,
-release 0.13.1 (with MatUi.appMenu for the menus in a shell), copied: never edit by hand), plain JavaScript ES modules without a build step. File formats: **DocumentFormat.OpenXml**, **ClosedXML**,
+Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages**, EF Core + **PostgreSQL**, the **MatUi** toolkit of the sister project MatDesign (the NuGet package `MatUi`, `MatUiVersion` in Directory.Build.props, served under `/_content/MatUi/` (`MatUi.Razor.UiAssets`); never a copy in wwwroot; 0.18.1 since
+13.12.2026, before a copy of 0.13.1), plain JavaScript ES modules without a build step. File formats: **DocumentFormat.OpenXml**, **ClosedXML**,
 **HtmlSanitizer**. Docker-first. Web port **4820** (pgAdmin 4821, local Postgres 4822). UI languages: English and German (catalog in `Resources/Texts/*.json`).
 Accent: office blue `#205a8e` (white text 7.2:1; links, hover and the dark variant derived by MatUi, dark text on the dark variant 4.8:1). Logo: four quarters of a circle (`docs/logo`). The apps: Docs `#185abd`, Sheets `#107c41`, Slides `#c43e1c`, Base `#a4373a`.
 
@@ -29,8 +29,7 @@ Accent: office blue `#205a8e` (white text 7.2:1; links, hover and the dark varia
 - **Real tests are end to end in a browser** (Playwright's own headless shell via `__launchTarget()`): create a document of each app, edit it with mouse and keyboard, reload,
   offline, a phone (390 px), dark mode, a version (read-only), a host session. Look at the screenshots.
 - **Migrations:** `dotnet ef migrations add <Name> -p src/MatOffice -o Data/Migrations` (local tool in `dotnet-tools.json`; a design-time factory exists). Applied at start-up.
-- **Updating MatUi:** take the release of MatDesign (`origin/main`): the CSS is the parts of `src/MatUi/wwwroot/css` joined in the order of the first line of `matui.css`;
-  `matui.js`, `matui.boot.js`, `matui-icons.svg` as they are.
+- **Updating MatUi:** raise `MatUiVersion` in `Directory.Build.props` (the package MatUi of GitHub Packages, `nuget.config`; a computer needs `NUGET_AUTH_TOKEN` with read:packages, CI and the image build get the workflow's token). The layouts link `UiAssets.BootScript`, `UiAssets.Stylesheets` (full paths; `CssParts` are only the file names), `UiAssets.Script`; `Assets` reads `UiAssets.Sprite`; `sw.js` and `offline.html` name the same files.
 - **Look:** The look is `airy` (`data-look` on `<html>` in every layout, MatDesign rule COLOR-12).
 - Write files with the editor tools, not with shell heredocs that contain apostrophes or backslashes.
 

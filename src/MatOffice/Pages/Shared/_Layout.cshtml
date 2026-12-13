@@ -35,8 +35,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="@Ui.AppName" />
-    <script src="~/matui/matui.boot.js" asp-append-version="true"></script>
-    <link rel="stylesheet" href="~/matui/matui.css" asp-append-version="true" />
+    <script src="@MatUi.Razor.UiAssets.BootScript" asp-append-version="true"></script>
+    @foreach (var stylesheet in MatUi.Razor.UiAssets.Stylesheets)
+    {
+        <link rel="stylesheet" href="@stylesheet" asp-append-version="true" />
+    }
     <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
 </head>
 <body>
@@ -181,7 +184,7 @@
     }
 
     @ClientTexts.Script()
-    <script src="~/matui/matui.js" asp-append-version="true"></script>
+    <script src="@MatUi.Razor.UiAssets.Script" asp-append-version="true"></script>
     <script src="~/js/offline.js" asp-append-version="true"></script>
     <script src="~/js/pwa.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

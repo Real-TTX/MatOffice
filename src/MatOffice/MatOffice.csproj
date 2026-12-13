@@ -13,6 +13,8 @@
     <PackageReference Include="DocumentFormat.OpenXml" Version="3.*" />
     <PackageReference Include="HtmlSanitizer" Version="9.*" />
     <PackageReference Include="MailKit" Version="4.*" />
+    <!-- MatUi from the package (GitHub Packages, nuget.config; MatDesign docs/RAZOR.md): the toolkit under /_content/MatUi/ (UiAssets), no copy here -->
+    <PackageReference Include="MatUi" Version="$(MatUiVersion)" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.13" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.13" />
     <!-- Microsoft.IdentityModel.Tokens brings Microsoft.Bcl.Cryptography 10.0.2 (GHSA-jhxf-6qff-p2jg): pinned to the patched release (MatPlatform 2.6.0). -->
