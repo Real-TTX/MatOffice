@@ -24,8 +24,9 @@ public sealed class OfficeModuleTests
             Assert.StartsWith(module.AppId + ".", h.Id, StringComparison.Ordinal);
             Assert.Equal(OfficeWeb.OpenPath, h.OpenPath);
             Assert.StartsWith(module.Home + "/", h.OpenPath, StringComparison.Ordinal);
-            Assert.True(h.Can(FileAction.View));
-            Assert.False(h.Can(FileAction.Edit));          // phase 2: to read
+            Assert.True(h.Can(FileAction.View | FileAction.Edit | FileAction.Create));   // phase 3: read, edit, new files
+            Assert.False(string.IsNullOrEmpty(h.NewLabel));
+            Assert.Contains(h.NewExtension, h.Extensions);
             Assert.All(h.Extensions, e => Assert.Equal(e.ToLowerInvariant().TrimStart('.'), e));
             Assert.All(h.Extensions, e => Assert.NotNull(OfficeFiles.KindOf("x." + e)));   // MatOffice really opens what it claims
         });
@@ -49,7 +50,7 @@ public sealed class OfficeModuleTests
         var files = Services(accounts).GetRequiredService<IOfficeFiles>();
 
         var found = await files.FindAsync("gut", default);
-        Assert.Equal(new OfficeFile("Bericht.docx", 4, true, "/Drive?folder=7", "Meine Dateien"), found);
+        Assert.Equal(new OfficeFile("Bericht.docx", 4, true, "/Drive?folder=7", "Meine Dateien", "\"1\""), found);
         await using (var stream = await files.OpenReadAsync("gut", default))
         {
             Assert.Equal(4, stream!.Length);
@@ -61,6 +62,22 @@ public sealed class OfficeModuleTests
         Assert.Null(await files.OpenReadAsync("gut", default));
         accounts.Current = null;
         Assert.Null(await files.FindAsync("gut", default));
+    }
+
+    [Fact]
+    public async Task A_save_goes_to_MatCloud_with_the_version_and_a_copy_comes_back_with_its_address()
+    {
+        var accounts = new Accounts { Current = Anna };
+        var files = Services(accounts).GetRequiredService<IOfficeFiles>();
+
+        var saved = await files.SaveAsync("gut", new MemoryStream([5]), "\"1\"", default);
+        Assert.Equal((OfficeSaveStatus.Saved, "\"2\""), (saved.Status, saved.File!.Version));
+        Assert.Equal(OfficeSaveStatus.Changed, (await files.SaveAsync("gut", new MemoryStream([5]), "\"0\"", default)).Status);
+        Assert.Equal(OfficeSaveStatus.Saved, (await files.SaveAsync("gut", new MemoryStream([5]), null, default)).Status);   // overwrite: against the version now
+        Assert.Equal(OfficeSaveStatus.Missing, (await files.SaveAsync("fremd", new MemoryStream([5]), "\"1\"", default)).Status);
+
+        var copy = await files.SaveCopyAsync("gut", "Bericht (Kopie).docx", new MemoryStream([5]), default);
+        Assert.Equal((OfficeSaveStatus.Saved, "Bericht (Kopie).docx", "/Office/Open?file=c8"), (copy.Status, copy.File!.Name, copy.OpenUrl));
     }
 
     [Fact]
@@ -102,11 +119,16 @@ public sealed class OfficeModuleTests
 
         public Task<IReadOnlyList<FileHandler>> CreatorsAsync(CancellationToken ct = default) => throw new NotSupportedException();
 
-        public Task<string?> OpenUrlAsync(Actor actor, CloudFileRef file, string fileName, string? handlerId = null, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<string?> OpenUrlAsync(Actor actor, CloudFileRef file, string fileName, string? handlerId = null, CancellationToken ct = default)
+            => Task.FromResult<string?>("/Office/Open?file=c" + file.Id);
 
-        public Task<CloudFileSave> SaveAsync(Actor actor, CloudFileRef file, Stream content, string ifMatch, string app, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<CloudFileSave> SaveAsync(Actor actor, CloudFileRef file, Stream content, string ifMatch, string app, CancellationToken ct = default)
+            => Task.FromResult(file != Report || app != "office" ? CloudFileSave.Missing()
+                : ifMatch == "\"1\"" ? CloudFileSave.Success(new CloudFileInfo(file, "Bericht.docx", 1, "\"2\"", true, "Meine Dateien", "/Drive?folder=7"))
+                : CloudFileSave.Changed(new CloudFileInfo(file, "Bericht.docx", 4, "\"1\"", true, "Meine Dateien", "/Drive?folder=7")));
 
-        public Task<CloudFileSave> CreateAsync(Actor actor, CloudFileRef nextTo, string name, Stream content, string app, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<CloudFileSave> CreateAsync(Actor actor, CloudFileRef nextTo, string name, Stream content, string app, CancellationToken ct = default)
+            => Task.FromResult(nextTo == Report ? CloudFileSave.Success(new CloudFileInfo(new CloudFileRef("drive", "8"), name, 1, "\"1\"", true, "Meine Dateien", "/Drive?folder=7")) : CloudFileSave.Missing());
     }
 
     private sealed class Accounts : ICloudAccounts

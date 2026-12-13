@@ -1,4 +1,6 @@
+using System.IO.Compression;
 using System.Net;
+using System.Text;
 using System.Text.Json.Nodes;
 using MatOffice.Hosting;
 using MatOffice.Office;
@@ -12,7 +14,8 @@ namespace MatOffice.Tests;
 
 /// <summary>
 /// A host's file in the editors (MatOffice.Web, phase 2 of MatCloud's docs/OFFICE-IN-MATCLOUD.md): read through the seam IOfficeFiles, converted by the
-/// formats, shown read-only; the page /Office/Open and the routes under /live/office/files in a host of their own.
+/// formats; saved back with If-Match (phase 3: a conflict, overwrite, a copy), a file that would lose something opens to read with "edit a copy"; the page
+/// /Office/Open and the routes under /live/office/files in a host of their own.
 /// </summary>
 public sealed class OfficeFilesTests
 {
@@ -100,6 +103,120 @@ public sealed class OfficeFilesTests
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/Office/Open?file=t1")).StatusCode);
     }
 
+    [Fact]
+    public async Task A_writable_file_saves_with_its_version_and_a_file_changed_in_between_is_not_overwritten()
+    {
+        var files = new FakeFiles().With("t1", "Bericht.docx", Blank("Bericht.docx"), writable: true);
+        var opened = (await OfficeFiles.OpenAsync(files, "t1")).Value!;
+        var json = OfficeFiles.EditorJson(opened, "/live/office/files/t1", "Anna");
+        Assert.Equal((true, "editor", "\"v1\"", false), ((bool)json["canEdit"]!, (string?)json["role"], (string?)json["version"], (bool)json["copyToEdit"]!));
+
+        var saved = await OfficeFiles.SaveAsync(files, "t1", "\"v1\"", opened.Content, overwrite: false);
+        Assert.Equal((OfficeSaveStatus.Saved, "\"v2\""), (saved.Status, saved.File!.Version));
+        Assert.True((await OfficeFiles.OpenAsync(files, "t1")).Ok);
+
+        // somebody saved meanwhile: the stale version is refused, until the person chooses to overwrite
+        var stale = await OfficeFiles.SaveAsync(files, "t1", "\"v1\"", opened.Content, overwrite: false);
+        Assert.Equal(OfficeSaveStatus.Changed, stale.Status);
+        Assert.False(string.IsNullOrEmpty(stale.Error));
+        Assert.Equal(OfficeSaveStatus.Saved, (await OfficeFiles.SaveAsync(files, "t1", "\"v1\"", opened.Content, overwrite: true)).Status);
+
+        // nonsense is never written; a file to read only is never written
+        Assert.Equal(OfficeSaveStatus.Failed, (await OfficeFiles.SaveAsync(files, "t1", "\"v3\"", "{\"x\":", overwrite: false)).Status);
+        files.With("ro", "Zahlen.xlsx", Blank("Zahlen.xlsx"));
+        Assert.Equal(OfficeSaveStatus.Failed, (await OfficeFiles.SaveAsync(files, "ro", "\"v1\"", "{}", overwrite: false)).Status);
+        Assert.Equal(OfficeSaveStatus.Missing, (await OfficeFiles.SaveAsync(files, "fremd", null, "{}", overwrite: false)).Status);
+    }
+
+    [Fact]
+    public async Task A_file_the_editor_would_lose_something_of_opens_to_read_and_a_copy_of_it_is_editable()
+    {
+        System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("de");
+        var files = new FakeFiles().With("t1", "Bericht.docx", With(Blank("Bericht.docx"), "word/charts/chart1.xml"), writable: true);
+        var opened = (await OfficeFiles.OpenAsync(files, "t1")).Value!;
+        Assert.Equal(["Office.Lossy.Charts"], opened.Losses);
+        var json = OfficeFiles.EditorJson(opened, "/live/office/files/t1", "Anna");
+        Assert.Equal((false, true), ((bool)json["canEdit"]!, (bool)json["copyToEdit"]!));
+        Assert.Contains("Diagramme", (string?)json["lastError"], StringComparison.Ordinal);
+
+        var copy = await OfficeFiles.CopyAsync(files, "t1", content: null);
+        Assert.Equal((OfficeSaveStatus.Saved, "Bericht (Kopie).docx", "/Office/Open?file=copy1"), (copy.Status, copy.File!.Name, copy.OpenUrl));
+        var copied = (await OfficeFiles.OpenAsync(files, "copy1")).Value!;
+        Assert.Empty(copied.Losses);
+        Assert.True(copied.CanEdit);
+
+        // the other guarded parts and tracked changes
+        Assert.Equal(["Office.Lossy.Macros", "Office.Lossy.Pivot"], OfficeFidelity.Losses(".xlsx", new MemoryStream(With(Blank("Z.xlsx"), "xl/vbaProject.bin", "xl/pivotTables/p1.xml"))));
+        Assert.Equal(["Office.Lossy.Media"], OfficeFidelity.Losses("pptx", new MemoryStream(With(Blank("V.pptx"), "ppt/media/clip.mp4", "ppt/media/image1.png"))));
+        Assert.Empty(OfficeFidelity.Losses("pptx", new MemoryStream(With(Blank("V.pptx"), "ppt/media/image1.png"))));
+        Assert.Empty(OfficeFidelity.Losses("csv", new MemoryStream([1, 2])));
+    }
+
+    [Fact]
+    public async Task An_empty_writable_file_is_written_as_a_blank_one_of_its_type_at_once()
+    {
+        var files = new FakeFiles().With("neu", "Neue Tabelle.xlsx", [], writable: true);
+        var opened = await OfficeFiles.OpenAsync(files, "neu");
+        Assert.True(opened.Ok, opened.Error);
+        Assert.Equal("\"v2\"", opened.Value!.File.Version);
+        Assert.NotEmpty(files.Bytes("neu"));
+        Assert.True(opened.Value.CanEdit);
+    }
+
+    [Fact]
+    public async Task The_routes_save_and_copy_only_with_the_token_of_the_page()
+    {
+        var files = new FakeFiles().With("t1", "Bericht.docx", Blank("Bericht.docx"), writable: true);
+        await using var app = await StartAsync(files);
+        var client = app.GetTestClient();
+        var page = await client.GetAsync("/Office/Open?file=t1");
+        var html = await page.Content.ReadAsStringAsync();
+        var token = System.Text.RegularExpressions.Regex.Match(html, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
+        Assert.NotEmpty(token);
+        var cookie = string.Join("; ", page.Headers.GetValues("Set-Cookie").Select(c => c.Split(';')[0]));
+        var data = JsonNode.Parse(await client.GetStringAsync("/live/office/files/t1"))!;
+
+        HttpRequestMessage Put(string version, bool withToken) => new HttpRequestMessage(HttpMethod.Put, "/live/office/files/t1")
+        {
+            Content = new StringContent(new JsonObject { ["revision"] = 1, ["version"] = version, ["content"] = data["content"]!.DeepClone() }.ToJsonString(), Encoding.UTF8, "application/json"),
+            Headers = { { "Cookie", cookie } },
+        }.With(withToken ? token : null);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.SendAsync(Put("\"v1\"", withToken: false))).StatusCode);
+        var saved = await client.SendAsync(Put("\"v1\"", withToken: true));
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        Assert.Equal("\"v2\"", (string?)JsonNode.Parse(await saved.Content.ReadAsStringAsync())!["version"]);
+        var conflict = await client.SendAsync(Put("\"v1\"", withToken: true));
+        Assert.Equal(HttpStatusCode.PreconditionFailed, conflict.StatusCode);
+        Assert.True((bool)JsonNode.Parse(await conflict.Content.ReadAsStringAsync())!["canCopy"]!);
+
+        var copy = new HttpRequestMessage(HttpMethod.Post, "/live/office/files/t1/copy")
+        {
+            Content = new StringContent("{}", Encoding.UTF8, "application/json"),
+            Headers = { { "Cookie", cookie } },
+        }.With(token);
+        var copied = await client.SendAsync(copy);
+        Assert.Equal(HttpStatusCode.OK, copied.StatusCode);
+        Assert.Equal("/Office/Open?file=copy1", (string?)JsonNode.Parse(await copied.Content.ReadAsStringAsync())!["openUrl"]);
+    }
+
+    /// <summary>A package with more (empty) parts in it.</summary>
+    private static byte[] With(byte[] package, params string[] parts)
+    {
+        using var buffer = new MemoryStream();
+        buffer.Write(package);
+        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            foreach (var part in parts)
+            {
+                using var writer = new StreamWriter(zip.CreateEntry(part).Open());
+                writer.Write("<x/>");
+            }
+        }
+
+        return buffer.ToArray();
+    }
+
     private static byte[] Blank(string name)
     {
         var kind = OfficeFiles.KindOf(name)!.Value;
@@ -144,20 +261,68 @@ public sealed class OfficeFilesTests
         public string? Language => "de";
     }
 
-    /// <summary>The files of a host: a token per file; every other token is not the person's.</summary>
+    /// <summary>The files of a host: a token per file; every other token is not the person's. Versions "v1", "v2" …; a copy gets the token copy1, copy2 ….</summary>
     private sealed class FakeFiles : IOfficeFiles
     {
         private readonly Dictionary<string, (OfficeFile File, byte[] Bytes)> _files = new(StringComparer.Ordinal);
+        private int _copies;
 
-        public FakeFiles With(string token, string name, byte[] bytes, long? size = null)
+        public FakeFiles With(string token, string name, byte[] bytes, long? size = null, bool writable = false)
         {
-            _files[token] = (new OfficeFile(name, size ?? bytes.Length, false, "/Drive?folder=7", "Meine Dateien"), bytes);
+            _files[token] = (new OfficeFile(name, size ?? bytes.Length, writable, "/Drive?folder=7", "Meine Dateien", "\"v1\""), bytes);
             return this;
+        }
+
+        public byte[] Bytes(string token) => _files[token].Bytes;
+
+        public Task<OfficeSave> SaveAsync(string token, Stream content, string? ifMatch, CancellationToken ct)
+        {
+            if (!_files.TryGetValue(token, out var f))
+            {
+                return Task.FromResult(new OfficeSave(OfficeSaveStatus.Missing));
+            }
+
+            if (ifMatch is not null && ifMatch != f.File.Version)
+            {
+                return Task.FromResult(new OfficeSave(OfficeSaveStatus.Changed, f.File));
+            }
+
+            var bytes = ((MemoryStream)content).ToArray();
+            var next = int.Parse(f.File.Version!.Trim('"')[1..], System.Globalization.CultureInfo.InvariantCulture) + 1;
+            var file = f.File with { Size = bytes.Length, Version = $"\"v{next}\"" };
+            _files[token] = (file, bytes);
+            return Task.FromResult(new OfficeSave(OfficeSaveStatus.Saved, file));
+        }
+
+        public Task<OfficeSave> SaveCopyAsync(string token, string name, Stream content, CancellationToken ct)
+        {
+            if (!_files.ContainsKey(token))
+            {
+                return Task.FromResult(new OfficeSave(OfficeSaveStatus.Missing));
+            }
+
+            var copy = "copy" + ++_copies;
+            With(copy, name, ((MemoryStream)content).ToArray(), writable: true);
+            return Task.FromResult(new OfficeSave(OfficeSaveStatus.Saved, _files[copy].File, OpenUrl: "/Office/Open?file=" + copy));
         }
 
         public Task<OfficeFile?> FindAsync(string token, CancellationToken ct) => Task.FromResult(_files.TryGetValue(token, out var f) ? f.File : null);
 
         public Task<Stream?> OpenReadAsync(string token, CancellationToken ct)
             => Task.FromResult<Stream?>(_files.TryGetValue(token, out var f) ? new MemoryStream(f.Bytes) : null);
+    }
+}
+
+internal static class RequestExtensions
+{
+    /// <summary>The anti-forgery header of the page, when there is one.</summary>
+    public static HttpRequestMessage With(this HttpRequestMessage request, string? token)
+    {
+        if (token is not null)
+        {
+            request.Headers.Add("RequestVerificationToken", token);
+        }
+
+        return request;
     }
 }

@@ -8,14 +8,22 @@ using MatOffice.Services.Formats;
 namespace MatOffice.Office;
 
 /// <summary>A host's file opened in an editor: what the editor reads.</summary>
-public sealed record OfficeFileContent(DocumentKind Kind, string Name, string FileName, string Format, string Content, OfficeFile File);
+/// <param name="Losses">The text keys of what the file holds that the editor cannot write back (<see cref="OfficeFidelity"/>): then it opens to read only.</param>
+public sealed record OfficeFileContent(DocumentKind Kind, string Name, string FileName, string Format, string Content, OfficeFile File, IReadOnlyList<string> Losses)
+{
+    /// <summary>The editor may save it in place: the person may write, the format can be written and nothing would be lost.</summary>
+    public bool CanEdit => File.CanWrite && Losses.Count == 0 && OfficeFiles.CanWriteFormat(Kind, Format);
+}
 
 /// <summary>A file to download (export in another format).</summary>
 public sealed record OfficeDownload(byte[] Bytes, string FileName, string MimeType);
 
 /// <summary>
-/// The business layer of a host's file in the editors (<c>/Office/Open</c>, <c>/live/office/files/{token}</c>): read through <see cref="IOfficeFiles"/>, converted
-/// into the content of its kind by <see cref="Kinds"/>. Phase 2 of docs/OFFICE-IN-MATCLOUD.md (MatCloud): every file opens to read; nothing is written back.
+/// The business layer of a host's file in the editors (<c>/Office/Open</c>, <c>/live/office/files/{token}</c>), MatCloud docs/OFFICE-IN-MATCLOUD.md: the file is
+/// read through <see cref="IOfficeFiles"/> and converted into the content of its kind by <see cref="Kinds"/>; a save converts the content back and writes a new
+/// version only while the file is still the version the editor started from (If-Match). The working copy is the editor's (and, while the network is gone, the
+/// browser's): every save goes to the host, which keeps the saves of a few minutes as one version. A file the editor cannot write back without loss opens to
+/// read; "edit a copy" writes what the editor shows into a new file next to it.
 /// </summary>
 public static class OfficeFiles
 {
@@ -25,7 +33,13 @@ public static class OfficeFiles
     /// <summary>The kind and format of a file name, or null when no editor opens it.</summary>
     public static (IKindHandler Handler, FileFormat Format)? KindOf(string fileName) => Kinds.ForExtension(Path.GetExtension(fileName));
 
-    /// <summary>The file of a token, read and converted for its editor; Missing for a token that is not the person's, Fail for a file no editor can read.</summary>
+    /// <summary>Whether an editor of the kind writes files of the format (the one it was opened in).</summary>
+    public static bool CanWriteFormat(DocumentKind kind, string format) => Kinds.ExportFormats(Kinds.Of(kind)).Any(f => f.Extension == format);
+
+    /// <summary>
+    /// The file of a token, read and converted for its editor; Denied for a token that is not the person's, Fail for a file no editor can read. An empty file (just
+    /// made in the Drive with "Neu") opens as a blank one of its kind and is written at once, so it is a real file of its type from the start.
+    /// </summary>
     public static async Task<Outcome<OfficeFileContent>> OpenAsync(IOfficeFiles files, string token, CancellationToken ct = default)
     {
         if (await files.FindAsync(token, ct) is not { } file)
@@ -43,34 +57,123 @@ public static class OfficeFiles
             return Outcome<OfficeFileContent>.Fail(Text.T("Host.TooLarge"));
         }
 
-        await using var stream = await files.OpenReadAsync(token, ct);
-        if (stream is null)
-        {
-            return Outcome<OfficeFileContent>.Denied();
-        }
-
         using var buffer = new MemoryStream();
-        var chunk = new byte[81920];
-        int read;
-        while ((read = await stream.ReadAsync(chunk, ct)) > 0)
+        await using (var stream = await files.OpenReadAsync(token, ct))
         {
-            if (buffer.Length + read > MaxFileBytes)
+            if (stream is null)
             {
-                return Outcome<OfficeFileContent>.Fail(Text.T("Host.TooLarge"));
+                return Outcome<OfficeFileContent>.Denied();
             }
 
-            buffer.Write(chunk, 0, read);
+            var chunk = new byte[81920];
+            int read;
+            while ((read = await stream.ReadAsync(chunk, ct)) > 0)
+            {
+                if (buffer.Length + read > MaxFileBytes)
+                {
+                    return Outcome<OfficeFileContent>.Fail(Text.T("Host.TooLarge"));
+                }
+
+                buffer.Write(chunk, 0, read);
+            }
+        }
+
+        var ext = Kinds.NormalizeExtension(Path.GetExtension(file.Name));
+        var handler = kind.Handler;
+        var name = Path.GetFileNameWithoutExtension(file.Name);
+        if (buffer.Length == 0)
+        {
+            var blank = handler.Normalize(handler.Create("blank", Languages.Current));
+            if (!blank.Ok)
+            {
+                return Outcome<OfficeFileContent>.Fail(blank.Error!);
+            }
+
+            if (file.CanWrite && CanWriteFormat(handler.Kind, ext))
+            {
+                using var bytes = new MemoryStream(Kinds.Write(handler, blank.Json!, ext, name));
+                if (await files.SaveAsync(token, bytes, file.Version, ct) is { Status: OfficeSaveStatus.Saved, File: { } written })
+                {
+                    file = written;
+                }
+            }
+
+            return Outcome<OfficeFileContent>.Success(new OfficeFileContent(handler.Kind, name, file.Name, ext, blank.Json!, file, []));
         }
 
         buffer.Position = 0;
-        var ext = Kinds.NormalizeExtension(Path.GetExtension(file.Name));
-        var handler = kind.Handler;
-
-        // an empty file (just made somewhere else) opens as a blank one of its kind
-        var check = buffer.Length == 0 ? handler.Normalize(handler.Create("blank", Languages.Current)) : Kinds.Read(handler, buffer, ext);
+        var losses = file.CanWrite ? OfficeFidelity.Losses(ext, buffer) : [];
+        buffer.Position = 0;
+        var check = Kinds.Read(handler, buffer, ext);
         return check.Ok
-            ? Outcome<OfficeFileContent>.Success(new OfficeFileContent(handler.Kind, Path.GetFileNameWithoutExtension(file.Name), file.Name, ext, check.Json!, file))
+            ? Outcome<OfficeFileContent>.Success(new OfficeFileContent(handler.Kind, name, file.Name, ext, check.Json!, file, losses))
             : Outcome<OfficeFileContent>.Fail(check.Error!);
+    }
+
+    /// <summary>
+    /// Saves what the editor holds as a new version of the file, only while it is still <paramref name="version"/> (the version the editor started from or saved
+    /// last); <paramref name="overwrite"/> saves over whatever is there now (the person chose it after a conflict). The content is checked like every content of
+    /// MatOffice (<see cref="IKindHandler.Normalize"/>).
+    /// </summary>
+    public static async Task<OfficeSave> SaveAsync(IOfficeFiles files, string token, string? version, string content, bool overwrite, CancellationToken ct = default)
+    {
+        if (await files.FindAsync(token, ct) is not { } file || KindOf(file.Name) is not { } kind)
+        {
+            return new OfficeSave(OfficeSaveStatus.Missing);
+        }
+
+        var ext = Kinds.NormalizeExtension(Path.GetExtension(file.Name));
+        if (!file.CanWrite || !CanWriteFormat(kind.Handler.Kind, ext))
+        {
+            return new OfficeSave(OfficeSaveStatus.Failed, Error: Text.T("Office.Files.ReadOnly"));
+        }
+
+        if (Write(kind.Handler, content, ext, Path.GetFileNameWithoutExtension(file.Name)) is not { } bytes)
+        {
+            return new OfficeSave(OfficeSaveStatus.Failed, Error: Text.T("Office.Files.Invalid"));
+        }
+
+        using var stream = new MemoryStream(bytes);
+        var saved = await files.SaveAsync(token, stream, overwrite ? null : version ?? file.Version, ct);
+        return saved.Status == OfficeSaveStatus.Changed ? saved with { Error = Text.T("Office.Files.Changed") } : saved;
+    }
+
+    /// <summary>
+    /// A copy next to the file ("Bericht (Kopie).docx"), with what the editor holds (<paramref name="content"/>) or, without it, with the file as the editor reads it
+    /// ("edit a copy" of a file that would lose something). Answers the address that opens the copy.
+    /// </summary>
+    public static async Task<OfficeSave> CopyAsync(IOfficeFiles files, string token, string? content, CancellationToken ct = default)
+    {
+        if (content is null)
+        {
+            var opened = await OpenAsync(files, token, ct);
+            if (!opened.Ok)
+            {
+                return opened.NotAllowed ? new OfficeSave(OfficeSaveStatus.Missing) : new OfficeSave(OfficeSaveStatus.Failed, Error: opened.Error);
+            }
+
+            content = opened.Value!.Content;
+        }
+
+        if (await files.FindAsync(token, ct) is not { } file || KindOf(file.Name) is not { } kind)
+        {
+            return new OfficeSave(OfficeSaveStatus.Missing);
+        }
+
+        var ext = Kinds.NormalizeExtension(Path.GetExtension(file.Name));
+        if (!CanWriteFormat(kind.Handler.Kind, ext))
+        {
+            ext = kind.Handler.NewFileExtension;
+        }
+
+        var name = Text.T("Office.Files.CopyName", Path.GetFileNameWithoutExtension(file.Name));
+        if (Write(kind.Handler, content, ext, name) is not { } bytes)
+        {
+            return new OfficeSave(OfficeSaveStatus.Failed, Error: Text.T("Office.Files.Invalid"));
+        }
+
+        using var stream = new MemoryStream(bytes);
+        return await files.SaveCopyAsync(token, SafeFileName(name) + ext, stream, ct);
     }
 
     /// <summary>The file in another format of its kind ("Herunterladen als …").</summary>
@@ -101,7 +204,10 @@ public static class OfficeFiles
         }
     }
 
-    /// <summary>What the editor reads (the same shape as a host session of <c>office.edit</c>: mode "host"), for reading only.</summary>
+    /// <summary>
+    /// What the editor reads (the same shape as a host session of <c>office.edit</c>: mode "host"). <c>version</c> is the host's ETag the next save names;
+    /// <c>copyToEdit</c> offers "edit a copy" for a file that would lose something (<c>lastError</c> says what).
+    /// </summary>
     public static JsonObject EditorJson(OfficeFileContent data, string api, string? userName)
     {
         var handler = Kinds.Of(data.Kind);
@@ -109,6 +215,12 @@ public static class OfficeFiles
         foreach (var f in Kinds.ExportFormats(handler))
         {
             formats.Add(new JsonObject { ["ext"] = f.Extension, ["label"] = f.Label, ["mime"] = f.MimeType });
+        }
+
+        string? notice = null;
+        if (data.Losses.Count > 0)
+        {
+            notice = Text.T("Office.Files.Lossy", string.Join(", ", data.Losses.Select(k => Text.T(k))));
         }
 
         return new JsonObject
@@ -120,12 +232,15 @@ public static class OfficeFiles
             ["fileName"] = data.FileName,
             ["format"] = data.Format,
             ["revision"] = 1,
-            ["role"] = "viewer",
-            ["canEdit"] = false,
+            ["version"] = data.File.Version,
+            ["role"] = data.CanEdit ? "editor" : "viewer",
+            ["canEdit"] = data.CanEdit,
+            ["canCopy"] = data.File.CanWrite,
+            ["copyToEdit"] = data.File.CanWrite && !data.CanEdit,
             ["signedIn"] = false,
             ["host"] = data.File.Place,
             ["returnUrl"] = data.File.BackUrl,
-            ["lastError"] = null,
+            ["lastError"] = notice,
             ["api"] = api,
             ["formats"] = formats,
             ["user"] = new JsonObject { ["id"] = null, ["name"] = userName },
@@ -139,5 +254,24 @@ public static class OfficeFiles
         var invalid = Path.GetInvalidFileNameChars().Concat(['/', '\\', ':', '*', '?', '"', '<', '>', '|']).ToHashSet();
         var clean = new string(name.Select(c => invalid.Contains(c) || char.IsControl(c) ? '_' : c).ToArray()).Trim().TrimEnd('.');
         return clean.Length == 0 ? "document" : clean;
+    }
+
+    /// <summary>The content checked and written in the format, or null when it is not a content of the kind or cannot be written.</summary>
+    private static byte[]? Write(IKindHandler handler, string content, string extension, string name)
+    {
+        var check = handler.Normalize(content);
+        if (!check.Ok)
+        {
+            return null;
+        }
+
+        try
+        {
+            return Kinds.Write(handler, check.Json!, extension, name);
+        }
+        catch (Services.Formats.FormatException)
+        {
+            return null;
+        }
     }
 }

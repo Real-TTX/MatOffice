@@ -77,9 +77,12 @@ src/MatOffice.Web            THE product side as a Razor class library (MatDesig
                              (Docs/, Sheets/, Slides/, Base/): Normalize (the server never trusts the browser), templates, Import/Export (docx, xlsx, csv, pptx …)
   Localization/, Resources/  the text catalog (en + de), one file per area; Js*.json = texts of the scripts (key Js.*); Resources/Templates
   Services/                  Ui (icons, logo, bytes), Assets (sprites from /_content/MatOffice.Web/img, per editor icons-<slug>.svg), Outcome
-  Hosting/                   IOfficeShell (+ OfficeViewer), IOfficeFiles (+ OfficeFile)
-  Office/                    OfficeFiles (a host's file read and converted for its editor, export), OfficeWeb (AddOfficeWeb, MapOfficeFileRoutes: /live/office/files/{token}
-                             GET/revision/export/close; phase 2 of MatCloud docs/OFFICE-IN-MATCLOUD.md: to read only)
+  Hosting/                   IOfficeShell (+ OfficeViewer), IOfficeFiles (+ OfficeFile with its Version = the host's ETag, OfficeSave: find, read, save with If-Match, a copy)
+  Office/                    OfficeFiles (a host's file read and converted for its editor; save with the version the editor started from – 412 when changed meanwhile,
+                             overwrite only by choice; a copy next to it; an empty file written as a blank one at once; export), OfficeFidelity (what a docx/xlsx/pptx holds that
+                             the editors cannot write back – charts, SmartArt, embedded objects, video/audio, macros, pivot tables, links, tracked changes: such a file
+                             opens to read with "Als Kopie bearbeiten"), OfficeWeb (AddOfficeWeb, MapOfficeFileRoutes: /live/office/files/{token} GET, PUT (save), POST /copy,
+                             /revision, /export, /close; changes need the page's anti-forgery token) – phase 3 of MatCloud docs/OFFICE-IN-MATCLOUD.md
   Pages/                     Shared/_LayoutEditor (the frame of the editors; the host's optional partials _EditorHostHead/_EditorHostEnd), Shared/_OfficeMenu (MatCloud's menu),
                              EditorPage, OfficeHost/Index (/Office), OfficeHost/Open (/Office/Open?file=: 404 without IOfficeFiles; the folder is not Pages/Office: page paths are one namespace in a host, MatDrive.Web has Pages/Office)
   wwwroot/js/editor/         the shared frame of the editors: frame.js (title bar, ribbon builder, backstage, status bar, popovers, palette), shellmenus.js (the ribbon and the
@@ -88,8 +91,9 @@ src/MatOffice.Web            THE product side as a Razor class library (MatDesig
   wwwroot/js/<app>/          the editors (app.js = entry): docs, sheets, slides, base
   wwwroot/css/               editor.css (the frame), <app>.css (the work area of each editor)
 src/MatOffice.CloudModule    the adapter of the MatCloud module office (layer 4): OfficeModule (ICloudModule: app office, /Office, FileHandlers Texte/Tabellen/Präsentationen
-                             (docx | xlsx, csv, tsv | pptx, rank 10, View), EditorPages /Office/Open), MatCloudOfficeShell, MatCloudOfficeFiles (ICloudFiles.Resolve/Info/OpenRead
-                             for the person in the browser). References only MatCloud.Modules (PrivateAssets="all") and MatOffice.Web.
+                             (docx | xlsx, csv, tsv | pptx, rank 10, View | Edit | Create: Neues Dokument / Neue Tabelle / Neue Präsentation), EditorPages /Office/Open),
+                             MatCloudOfficeShell, MatCloudOfficeFiles (ICloudFiles.Resolve/Info/OpenRead/Save/Create/OpenUrl for the person in the browser; overwrite = a save
+                             against the version as it is now). References only MatCloud.Modules (PrivateAssets="all") and MatOffice.Web.
 src/MatOffice.Module.props   MatOfficeModuleVersion (both packages) and MatCloudModulesVersion; .github/workflows/module.yml publishes them (tag MatOffice.Module/v<x>)
 tests/MatOffice.Tests         unit + database tests (AccountTests, TextCatalogTests, PlatformTests (definition, bindings, the app in memory), per app <Kind>*Tests, OfficeFilesTests)
 tests/MatOffice.CloudModule.Tests  the adapter: facts, translation, references only the SDK

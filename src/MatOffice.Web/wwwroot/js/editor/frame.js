@@ -51,7 +51,7 @@ export async function startEditor(app) {
   const shellMenus = new ShellMenus({ ribbon, backstage, session, app, doc, config, print });
   ribbon.changed = () => shellMenus.update();
   versionBanner(doc);
-  hostBanner(doc);
+  hostBanner(doc, session);
 
   // keys of every editor
   document.addEventListener('keydown', e => {
@@ -184,11 +184,17 @@ function versionBanner(doc) {
     el('a', { class: 'mat-btn mat-btn--sm mat-btn--primary', href: location.pathname }, el('span', { text: t('Editor.BackToDocument') })));
 }
 
-function hostBanner(doc) {
+function hostBanner(doc, hostSession) {
   if (doc.mode !== 'host' || !doc.lastError) return;
   const bar = document.getElementById('mo-banner');
   bar.hidden = false;
   bar.replaceChildren(icon('alert'), el('span', { text: doc.lastError }));
+  if (doc.copyToEdit && hostSession) {
+    // a file that would lose something: an editable copy of what the editor shows, next to it
+    const copy = el('button', { type: 'button', class: 'mat-btn mat-btn--sm mat-btn--primary' }, icon('copy'), el('span', { text: t('Editor.CopyToEdit') }));
+    copy.addEventListener('click', async () => { copy.disabled = true; await hostSession.saveCopy(); copy.disabled = false; });
+    bar.append(copy);
+  }
 }
 
 // ---- ribbon --------------------------------------------------------------------------------------------------------------------

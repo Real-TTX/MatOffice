@@ -1,7 +1,8 @@
 /* MatOffice – the file that is open in an editor: loading, saving by itself, the work of others and a missing network.
    - The editor tells the session that something changed (changed()); the session saves the whole content a moment later (PUT {api} with the revision it knows).
    - 409: somebody else saved in between -> the person chooses: take theirs (the editor shows it) or keep mine (saved over it).
-   - 412 (a file of a host): the file was changed at the host -> reload it from there, or download the own copy.
+   - 412 (a file of a host): the file was changed at the host -> reload it from there, save mine as a copy next to it (MatCloud), overwrite (after a second
+     question; the other state stays in the file's versions), or download the own copy. A host's file names its version (doc.version, If-Match) in every save.
    - No network: the content waits on this device (localStorage mo.pending.<api>) and is sent as soon as the network is back.
    - Every 20 s the session asks for the revision; a newer one of somebody else is loaded while nothing waits to be saved. */
 import { t, request, debounce, confirm, dialog, el, download } from './util.js';
@@ -70,8 +71,13 @@ export class EditorSession extends EventTarget {
     this.dirty = false;
     this.set('saving');
     try {
-      const answer = await request('PUT', this.api, { revision: this.revision, content });
+      const body = { revision: this.revision, content };
+      if (this.doc.version !== undefined) body.version = this.doc.version;
+      if (this.overwrite) body.overwrite = true;
+      const answer = await request('PUT', this.api, body);
+      this.overwrite = false;
       this.revision = answer.revision;
+      if (answer.version !== undefined) this.doc.version = answer.version;
       this.clearPending();
       this.set('saved');
       this.dispatchEvent(new CustomEvent('saved', { detail: answer }));
@@ -115,13 +121,26 @@ export class EditorSession extends EventTarget {
     if (e.status === 412) {
       // the file was changed at the host (MatDrive) since it was opened
       this.revision = e.body?.revision ?? this.revision;
+      const buttons = [{ label: t('Editor.HostChanged.Reload'), value: 'reload', kind: 'primary' }];
+      if (e.body?.canCopy) buttons.push({ label: t('Editor.HostChanged.Copy'), value: 'copy', kind: 'secondary' });
+      if (e.body?.canOverwrite) buttons.push({ label: t('Editor.HostChanged.Overwrite'), value: 'overwrite', kind: 'secondary' });
+      if (!e.body?.canCopy) buttons.push({ label: t('Editor.HostChanged.Keep'), value: 'keep', kind: 'secondary' });
       const choice = await dialog({
         title: t('Editor.HostChanged.Title'), icon: 'alert',
         body: el('p', { text: e.body?.error || t('Editor.HostChanged.Text') }),
-        buttons: [{ label: t('Editor.HostChanged.Reload'), value: 'reload', kind: 'primary' }, { label: t('Editor.HostChanged.Keep'), value: 'keep', kind: 'secondary' }],
+        buttons,
       });
       if (choice === 'reload') {
         await this.reloadFromHost();
+      } else if (choice === 'copy') {
+        await this.saveCopy(content);
+      } else if (choice === 'overwrite' && await confirm(t('Editor.HostChanged.OverwriteAsk'), { ok: t('Editor.HostChanged.Overwrite') })) {
+        this.overwrite = true;
+        this.dirty = true;
+        this.scheduleSave.flush();
+      } else if (choice === 'overwrite') {
+        this.dirty = true;
+        this.set('error', e.body?.error || t('Editor.HostChanged.Text'));
       } else {
         this.dispatchEvent(new CustomEvent('download-copy'));
         this.set('error', e.body?.error || t('Editor.HostChanged.Text'));
@@ -152,6 +171,19 @@ export class EditorSession extends EventTarget {
     this.dirty = true;
     this.set('error', t('Editor.Status.Failed'));
     setTimeout(() => { if (this.dirty) this.save(); }, 10000);
+  }
+
+  /** A copy next to the host's file with this content (or, without one, the file as the editor reads it); the editor goes on in the copy. */
+  async saveCopy(content) {
+    try {
+      const answer = await request('POST', this.api + '/copy', content === undefined ? {} : { content });
+      this.dirty = false;
+      this.clearPending();
+      location.assign(answer.openUrl);
+    } catch (e) {
+      this.dirty = content !== undefined;
+      this.set('error', e.body?.error || t('Editor.CopyFailed'));
+    }
   }
 
   async reloadFromHost() {
