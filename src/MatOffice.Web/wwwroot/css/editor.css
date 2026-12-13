@@ -172,7 +172,7 @@ body.mo-ed { background: var(--mat-bg); }
 .mo-palette__custom { width: 28px; height: 22px; margin-left: auto; padding: 0; border: 0; background: none; }
 
 /* ---- banner, work area, loading ---- */
-.mo-banner { display: flex; align-items: center; gap: var(--mat-space-2); flex-wrap: wrap; padding: 6px var(--mat-space-3); background: var(--mat-warn-bg, #fff4d6); color: var(--mat-text); border-bottom: 1px solid var(--mat-border); font-size: var(--mat-fs-sm); }
+.mo-banner { display: flex; align-items: center; gap: var(--mat-space-2); flex-wrap: wrap; padding: 6px var(--mat-space-3); background: var(--mat-warning-bg); color: var(--mat-warning-text); border-bottom: 1px solid var(--mat-border); font-size: var(--mat-fs-sm); }
 .mo-banner[hidden] { display: none; }
 .mo-banner .mat-icon { width: 18px; height: 18px; flex: none; }
 .mo-work { position: relative; overflow: hidden; background: var(--mat-bg); color: var(--mat-text); outline: none; }

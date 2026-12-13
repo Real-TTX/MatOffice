@@ -22,9 +22,9 @@ public sealed class OfficeModule : ICloudModule
 
     public static readonly IReadOnlyList<FileHandler> Handlers =
     [
-        new($"{App}.text", "Texte", ["docx"], Actions, OfficeWeb.OpenPath, Icon: "file-doc", Rank: 10, NewLabel: "Neues Dokument", NewExtension: "docx"),
-        new($"{App}.table", "Tabellen", ["xlsx", "csv", "tsv"], Actions, OfficeWeb.OpenPath, Icon: "file-sheet", Rank: 10, NewLabel: "Neue Tabelle", NewExtension: "xlsx"),
-        new($"{App}.presentation", "Präsentationen", ["pptx"], Actions, OfficeWeb.OpenPath, Icon: "file-slides", Rank: 10, NewLabel: "Neue Präsentation", NewExtension: "pptx"),
+        new($"{App}.text", "Texte", ["docx"], Actions, OfficeWeb.OpenPath, Icon: "file-text", Rank: 10, NewLabel: "Neues Dokument", NewExtension: "docx"),
+        new($"{App}.table", "Tabellen", ["xlsx", "csv", "tsv"], Actions, OfficeWeb.OpenPath, Icon: "table", Rank: 10, NewLabel: "Neue Tabelle", NewExtension: "xlsx"),
+        new($"{App}.presentation", "Präsentationen", ["pptx"], Actions, OfficeWeb.OpenPath, Icon: "presentation", Rank: 10, NewLabel: "Neue Präsentation", NewExtension: "pptx"),
     ];
 
     public string AppId => App;
