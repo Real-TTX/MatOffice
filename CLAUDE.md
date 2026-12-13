@@ -47,8 +47,6 @@ src/MatOffice
                              DocumentService (lists with scope/kind/search/sort, create from template, import, open, save with revision -> Saved/Conflict/Invalid/Denied,
                              rename, copy, star, visits, trash/restore/delete forever, export, thumbnail), VersionService (snapshots ≤ 1 per 10 min, named versions, restore keeps
                              the state before, thinning after 30 days), ShareService (members, link Off/View/Edit), DocumentEndpoints (/live/documents: JSON for the editors)
-  Services/Formats/          IKindHandler + Kinds (registry by kind/slug/extension, NativeFile = .matdoc/.matsheet/.matslides/.matbase JSON) and one folder per app
-                             (Docs/, Sheets/, Slides/, Base/): Normalize (the server never trusts the browser), templates, Import/Export (docx, xlsx, csv, pptx …)
   Services/Hosts/            HostBindings (the hosts as the bindings of office.edit: bind = find by ConsumerId or make, a key when new or renewed; list, also the hosts from
                              before as host-<Id>; unbind by managedBy; no person check: MatPlatform decides who calls), HostAdmin (the keys: mo_ format, hash only,
                              AuthenticateAsync, remove a host with its sessions), HostSessionService (open a file of a host: read via its contentUrl with its bearer token,
@@ -59,7 +57,7 @@ src/MatOffice
                              MatPlatform's MatAppMenuTagHelper adds data-app-shell from MAT_FRAME_ANCESTORS (the editors build theirs: js/editor/shellmenus.js)
   Services/Mail/MailService  MatSMTP through MailKit, queued in the background; off unless MATSMTP_HOST is set
   Services/Auth/             CurrentUser, PasswordService, SessionService (sessions in the DB), AccountService, ExternalSignInService (MatIdentity), AccountDataService (GDPR export/erase)
-  Services/                  Ui (icons, logo, bytes), MenuService, InstanceService (numbers, settings, housekeeping), ListModels (toolbar, pager), Dates, Assets (sprites, per editor icons-<slug>.svg)
+  Services/                  MenuService, InstanceService (numbers, settings, housekeeping), ListModels (toolbar, pager), Dates; Auth/MatOfficeShell (IOfficeShell of MatOffice.Web)
   MatPlatform/               copy of the shared package MatPlatform 2.5 (MatDesign, `node <MatDesign>/tools/matplatform-copy.js src/MatOffice`): platform contract 2, bindings
                              (/api/bindings, IMatBindingHandler), the Connections area (<mat-connections />, its form at /api/connections/form, data in <DataDirectory>/matplatform),
                              MatIdentity sign-in, back-channel logout, MAT_FRAME_ANCESTORS, MatSmtpSettings. Never edit here.
@@ -69,15 +67,32 @@ src/MatOffice
   Pages/                     Documents/ (Index = /home and /<app>: start row + gallery/table, New = template or upload, Edit/Members/Share/Versions = the tabs of a document,
                              Version), Editor (/<app>/{id}), Host (/h/{token}), Public/Link (/s/{token}), Admin/ (Users, Connections = <mat-connections />, System;
                              /Admin/Hosts redirects to Connections), Account/, About,
-                             Shared/ (_Layout, _LayoutEditor = the frame of the editors, _DocumentTabs)
-  Resources/Texts/           the text catalog (en + de), one file per area; Js*.json = texts of the scripts (key Js.*)
+                             Shared/ (_Layout, _DocumentTabs; _EditorHostHead + _EditorHostEnd = MatOffice's part of the editor frame of MatOffice.Web)
+  Localization/              AccountLanguageProvider (the language of the account; the catalog itself is in MatOffice.Web)
+  wwwroot/css/app.css        accent, start row, gallery (prefix mo-)
+  wwwroot/sw.js              service worker: static cache (also /_content/MatUi and /_content/MatOffice.Web), network-first for editor pages and /live/documents/{id}, offline.html
+src/MatOffice.Web            THE product side as a Razor class library (MatDesign PRODUCT-MODULES.md layer 3): MatOffice takes it as a project, MatCloud as the package
+                             MatOffice.Web (with MatOffice.CloudModule). Knows nothing of a host: IOfficeShell (who looks, layout, language), IOfficeFiles (a host's files).
+  Formats/                   IKindHandler + Kinds (registry by kind/slug/extension, NativeFile = .matdoc/.matsheet/.matslides/.matbase JSON) and one folder per app
+                             (Docs/, Sheets/, Slides/, Base/): Normalize (the server never trusts the browser), templates, Import/Export (docx, xlsx, csv, pptx …)
+  Localization/, Resources/  the text catalog (en + de), one file per area; Js*.json = texts of the scripts (key Js.*); Resources/Templates
+  Services/                  Ui (icons, logo, bytes), Assets (sprites from /_content/MatOffice.Web/img, per editor icons-<slug>.svg), Outcome
+  Hosting/                   IOfficeShell (+ OfficeViewer), IOfficeFiles (+ OfficeFile)
+  Office/                    OfficeFiles (a host's file read and converted for its editor, export), OfficeWeb (AddOfficeWeb, MapOfficeFileRoutes: /live/office/files/{token}
+                             GET/revision/export/close; phase 2 of MatCloud docs/OFFICE-IN-MATCLOUD.md: to read only)
+  Pages/                     Shared/_LayoutEditor (the frame of the editors; the host's optional partials _EditorHostHead/_EditorHostEnd), Shared/_OfficeMenu (MatCloud's menu),
+                             EditorPage, Office/Index (/Office), Office/Open (/Office/Open?file=: 404 without IOfficeFiles)
   wwwroot/js/editor/         the shared frame of the editors: frame.js (title bar, ribbon builder, backstage, status bar, popovers, palette), shellmenus.js (the ribbon and the
                              backstage as the menus of a shell's bar: MatOS's status bar, sent through MatUi.appMenu after every refresh of the ribbon), session.js (load, autosave,
                              conflicts, offline queue, polling), util.js (t, el, icon, request, dialog, History …) – contract in docs/EDITORS.md
   wwwroot/js/<app>/          the editors (app.js = entry): docs, sheets, slides, base
-  wwwroot/css/               app.css (accent, start row, gallery; prefix mo-), editor.css (the frame), <app>.css (the work area of each editor)
-  wwwroot/sw.js              service worker: static cache, network-first for editor pages and /live/documents/{id} (copies for offline), offline.html
-tests/MatOffice.Tests         unit + database tests (AccountTests, TextCatalogTests, PlatformTests (definition, bindings, the app in memory), per app <Kind>*Tests)
+  wwwroot/css/               editor.css (the frame), <app>.css (the work area of each editor)
+src/MatOffice.CloudModule    the adapter of the MatCloud module office (layer 4): OfficeModule (ICloudModule: app office, /Office, FileHandlers Texte/Tabellen/Präsentationen
+                             (docx | xlsx, csv, tsv | pptx, rank 10, View), EditorPages /Office/Open), MatCloudOfficeShell, MatCloudOfficeFiles (ICloudFiles.Resolve/Info/OpenRead
+                             for the person in the browser). References only MatCloud.Modules (PrivateAssets="all") and MatOffice.Web.
+src/MatOffice.Module.props   MatOfficeModuleVersion (both packages) and MatCloudModulesVersion; .github/workflows/module.yml publishes them (tag MatOffice.Module/v<x>)
+tests/MatOffice.Tests         unit + database tests (AccountTests, TextCatalogTests, PlatformTests (definition, bindings, the app in memory), per app <Kind>*Tests, OfficeFilesTests)
+tests/MatOffice.CloudModule.Tests  the adapter: facts, translation, references only the SDK
 docs/EDITORS.md              the contract between the frame and the four editors (ribbon items, ctx, content check)
 ```
 

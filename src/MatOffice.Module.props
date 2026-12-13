@@ -6,6 +6,6 @@
   -->
   <PropertyGroup>
     <MatOfficeModuleVersion>1.0.0</MatOfficeModuleVersion>
-    <MatCloudModulesVersion>1.3.0</MatCloudModulesVersion>
+    <MatCloudModulesVersion>1.4.0</MatCloudModulesVersion>
   </PropertyGroup>
 </Project>

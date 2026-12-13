@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    MatOffice.CloudModule: the adapter of the MatCloud module office (MatDesign docs/PRODUCT-MODULES.md, layer 4). It translates MatCloud's module SDK
+    (MatCloud.Modules: ICloudModule, ICloudFiles, ICloudAccounts, IModuleShell) into MatOffice.Web's own seams (IOfficeFiles, IOfficeShell) and nothing else.
+    It references only the SDK (PrivateAssets="all": MatCloud brings the assembly) and the product library; never MatCloud.Core or MatCloud.Contract.
+  -->
+  <PropertyGroup>
+    <RootNamespace>MatOffice.CloudModule</RootNamespace>
+    <AssemblyName>MatOffice.CloudModule</AssemblyName>
+    <IsPackable>true</IsPackable>
+    <PackageId>MatOffice.CloudModule</PackageId>
+    <Version>$(MatOfficeModuleVersion)</Version>
+    <Description>The MatCloud module office: MatOffice's editors open the files of other modules (the Drive) through MatCloud.Modules' file handlers.</Description>
+    <RepositoryUrl>https://github.com/Real-TTX/MatOffice</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MatCloud.Modules" Version="$(MatCloudModulesVersion)" PrivateAssets="all" />
+    <ProjectReference Include="..\MatOffice.Web\MatOffice.Web.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MatOffice.CloudModule.Tests" />
+  </ItemGroup>
+
+</Project>

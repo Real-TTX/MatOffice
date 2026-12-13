@@ -1,9 +1,11 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/MatOffice.CloudModule/MatOffice.CloudModule.csproj" />
     <Project Path="src/MatOffice.Web/MatOffice.Web.csproj" />
     <Project Path="src/MatOffice/MatOffice.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/MatOffice.CloudModule.Tests/MatOffice.CloudModule.Tests.csproj" />
     <Project Path="tests/MatOffice.Tests/MatOffice.Tests.csproj" />
   </Folder>
 </Solution>

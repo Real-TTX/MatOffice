@@ -46,7 +46,7 @@ public static class OfficeWeb
             }
 
             return opened.Ok
-                ? Results.Text(OfficeFiles.EditorJson(opened.Value!, $"{FilesApi}/{Uri.EscapeDataString(token)}", shell.Viewer?.DisplayName).ToJsonString(), "application/json")
+                ? Results.Text(OfficeFiles.EditorJson(opened.Value!, $"{FilesApi}/{Uri.EscapeDataString(token)}", (await shell.ViewerAsync(http.RequestAborted))?.DisplayName).ToJsonString(), "application/json")
                 : Results.Json(new { error = opened.Error }, statusCode: StatusCodes.Status422UnprocessableEntity);
         });
 

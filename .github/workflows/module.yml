@@ -1,0 +1,109 @@
+name: module
+
+# MatOffice as MatCloud's module office (MatDesign docs/PRODUCT-MODULES.md, MatCloud docs/OFFICE-IN-MATCLOUD.md): the product library MatOffice.Web (the editors,
+# the formats, the texts) and the adapter MatOffice.CloudModule, ONE version (src/MatOffice.Module.props). Every run tests both on Linux; a push to dev or main
+# publishes a version that is not published yet to GitHub Packages (nuget.pkg.github.com/Real-TTX) and tags its commit MatOffice.Module/v<version>. The adapter
+# compiles against MatCloud's module SDK MatCloud.Modules from the same feed (MatCloudModulesVersion; nuget.config, NUGET_AUTH_TOKEN = GITHUB_TOKEN).
+# A change of either project without a new version in src/MatOffice.Module.props fails the run: a published version never changes. build.yml builds the app.
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - 'src/MatOffice.Web/**'
+      - 'src/MatOffice.CloudModule/**'
+      - 'src/MatOffice.Module.props'
+      - 'tests/MatOffice.CloudModule.Tests/**'
+      - 'tests/MatOffice.Tests/OfficeFilesTests.cs'
+      - 'Directory.Build.props'
+      - 'nuget.config'
+      - 'global.json'
+      - '.github/workflows/module.yml'
+  pull_request:
+    branches: [main, dev]
+    paths:
+      - 'src/MatOffice.Web/**'
+      - 'src/MatOffice.CloudModule/**'
+      - 'src/MatOffice.Module.props'
+      - 'tests/MatOffice.CloudModule.Tests/**'
+      - 'tests/MatOffice.Tests/OfficeFilesTests.cs'
+      - 'Directory.Build.props'
+      - 'nuget.config'
+      - 'global.json'
+      - '.github/workflows/module.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # the tag of a published version
+  packages: write   # GitHub Packages (and reading MatUi and MatCloud.Modules from it)
+
+concurrency:
+  group: module-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  module:
+    runs-on: ubuntu-latest
+    env:
+      NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test the product (the files a host hands over)
+        run: dotnet test tests/MatOffice.Tests -c Release --filter "FullyQualifiedName~OfficeFilesTests|FullyQualifiedName~TextCatalogTests|FullyQualifiedName~KindsTests" --logger GitHubActions
+
+      - name: Test the adapter
+        run: dotnet test tests/MatOffice.CloudModule.Tests -c Release --logger GitHubActions
+
+      - name: Version
+        id: ver
+        shell: bash
+        run: |
+          v=$(dotnet msbuild src/MatOffice.Web/MatOffice.Web.csproj -getProperty:Version | tr -d '[:space:]')
+          contract=$(dotnet msbuild src/MatOffice.CloudModule/MatOffice.CloudModule.csproj -getProperty:MatCloudModulesVersion | tr -d '[:space:]')
+          if [ -z "$contract" ]; then echo "::error::MatCloudModulesVersion is empty."; exit 1; fi
+          tag="MatOffice.Module/v$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "contract=$contract" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            if git diff --quiet "$tag" HEAD -- src/MatOffice.Web src/MatOffice.CloudModule src/MatOffice.Module.props nuget.config; then
+              echo "published=yes" >> "$GITHUB_OUTPUT"
+              echo "MatOffice.Module $v is published and unchanged."
+            else
+              echo "::error::The module changed since $tag: raise MatOfficeModuleVersion in src/MatOffice.Module.props (a published version never changes)."
+              exit 1
+            fi
+          else
+            echo "published=no" >> "$GITHUB_OUTPUT"
+          fi
+          printf '### MatOffice.Module\n\n- version: `%s`\n- MatCloud.Modules: `%s`\n' "$v" "$contract" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Pack
+        run: |
+          dotnet pack src/MatOffice.Web/MatOffice.Web.csproj -c Release -o out
+          dotnet pack src/MatOffice.CloudModule/MatOffice.CloudModule.csproj -c Release -o out
+
+      - name: Publish to GitHub Packages and tag
+        if: github.event_name != 'pull_request' && steps.ver.outputs.published == 'no'
+        shell: bash
+        run: |
+          for id in MatOffice.Web MatOffice.CloudModule; do
+            dotnet nuget push "out/$id.${{ steps.ver.outputs.version }}.nupkg" \
+              --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
+              --api-key "${{ secrets.GITHUB_TOKEN }}" --skip-duplicate
+          done
+          git tag "${{ steps.ver.outputs.tag }}" "$GITHUB_SHA"
+          git push origin "refs/tags/${{ steps.ver.outputs.tag }}"
+          printf -- '- published, tag `%s` (%s)\n' "${{ steps.ver.outputs.tag }}" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MatOffice.Module
+          path: out/*.nupkg

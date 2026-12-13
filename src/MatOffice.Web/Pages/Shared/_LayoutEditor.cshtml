@@ -4,7 +4,7 @@
     // The frame of the four editors (the special UI of the app, like the office suites): title bar, ribbon, the work area of the app, status bar, the backstage of
     // "File". The scripts fill it (wwwroot/js/editor/frame.js and wwwroot/js/<app>/app.js); the server only says what is open and where it lives. The host only
     // says who looks (IOfficeShell) and may add to the head and the end of the page (the optional partials _EditorHostHead and _EditorHostEnd).
-    var user = Shell.Viewer;
+    var user = await Shell.ViewerAsync(Context.RequestAborted);
     var theme = user?.Theme is "light" or "dark" ? user.Theme : null;
     var e = (MatOffice.Pages.EditorPage)ViewData["Editor"]!;
     const string Root = "/_content/MatOffice.Web/";

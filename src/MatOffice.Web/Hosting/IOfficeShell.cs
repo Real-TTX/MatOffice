@@ -14,7 +14,7 @@ public sealed record OfficeViewer(string DisplayName, string? HomeUrl, string? T
 public interface IOfficeShell
 {
     /// <summary>The person in this request, or null for nobody (a guest of a link, a host session).</summary>
-    OfficeViewer? Viewer { get; }
+    Task<OfficeViewer?> ViewerAsync(CancellationToken ct = default);
 
     /// <summary>The layout of the host for the pages that are not an editor (the start page of <c>/Office</c>).</summary>
     string PageLayout { get; }
