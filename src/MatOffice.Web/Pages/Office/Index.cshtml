@@ -2,6 +2,7 @@
 @model MatOffice.Pages.Office.IndexModel
 @inject MatOffice.Hosting.IOfficeShell Shell
 @{
+    MatOffice.Office.OfficeWeb.UseLanguage(Shell);
     Layout = Shell.PageLayout;
     ViewData["Title"] = Text.T("Office.Home.Title");
     ViewData["PageSub"] = Text.T("Office.Home.Sub");

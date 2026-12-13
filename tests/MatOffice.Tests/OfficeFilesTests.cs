@@ -65,6 +65,8 @@ public sealed class OfficeFilesTests
     public async Task The_page_and_the_routes_open_a_file_in_a_host_and_answer_404_for_anything_else()
     {
         var files = new FakeFiles().With("t1", "Bericht.docx", Blank("Bericht.docx"));
+        // the request starts in English (as on a Linux runner): the host's German must win
+        System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
         await using var app = await StartAsync(files);
         var client = app.GetTestClient();
 

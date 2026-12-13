@@ -10,7 +10,7 @@ namespace MatOffice.Pages.Office;
 /// where it reads (<c>/live/office/files/{token}</c>); the editor loads the file itself. 404 without a host that hands over files, or for a token that is not the
 /// person's.
 /// </summary>
-public sealed class OpenModel(IOfficeShell shell, IServiceProvider services) : PageModel
+public sealed class OpenModel(IServiceProvider services) : PageModel
 {
     public async Task<IActionResult> OnGetAsync(string? file)
     {
@@ -20,7 +20,7 @@ public sealed class OpenModel(IOfficeShell shell, IServiceProvider services) : P
             return NotFound();
         }
 
-        OfficeWeb.UseLanguage(shell);
+
         ViewData["Editor"] = new EditorPage(kind.Handler.Kind, Path.GetFileNameWithoutExtension(found.Name), $"{OfficeWeb.FilesApi}/{Uri.EscapeDataString(file)}", "host",
             found.BackUrl);
         Response.Headers.CacheControl = "no-store";
