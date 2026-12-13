@@ -4,9 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { workbook } from './harness.mjs';
-import { serial } from '../../../src/MatOffice/wwwroot/js/sheets/engine/dates.js';
+import { serial } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/dates.js';
 
-const folder = new URL('../../../src/MatOffice/Resources/Templates/sheets/', import.meta.url);
+const folder = new URL('../../../src/MatOffice.Web/Resources/Templates/sheets/', import.meta.url);
 /** A text of a template ({ en, de } or one for both) in English. */
 const english = v => (v && typeof v === 'object' ? v.en : v);
 

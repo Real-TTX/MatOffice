@@ -47,7 +47,7 @@
       "url": "/docs",
       "icons": [
         {
-          "src": "/img/logo/docs-favicon.svg",
+          "src": "/_content/MatOffice.Web/img/logo/docs-favicon.svg",
           "sizes": "any"
         }
       ]
@@ -58,7 +58,7 @@
       "url": "/sheets",
       "icons": [
         {
-          "src": "/img/logo/sheets-favicon.svg",
+          "src": "/_content/MatOffice.Web/img/logo/sheets-favicon.svg",
           "sizes": "any"
         }
       ]
@@ -69,7 +69,7 @@
       "url": "/slides",
       "icons": [
         {
-          "src": "/img/logo/slides-favicon.svg",
+          "src": "/_content/MatOffice.Web/img/logo/slides-favicon.svg",
           "sizes": "any"
         }
       ]
@@ -80,7 +80,7 @@
       "url": "/base",
       "icons": [
         {
-          "src": "/img/logo/base-favicon.svg",
+          "src": "/_content/MatOffice.Web/img/logo/base-favicon.svg",
           "sizes": "any"
         }
       ]

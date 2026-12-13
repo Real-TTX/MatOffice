@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    One version for the two packages of the MatCloud module office (MatOffice.Web, MatOffice.CloudModule) and the SDK the adapter is built against.
+    .github/workflows/module.yml publishes a new version to GitHub Packages and tags it MatOffice.Module/v<version>; a change of either project without a
+    new version fails the run.
+  -->
+  <PropertyGroup>
+    <MatOfficeModuleVersion>1.0.0</MatOfficeModuleVersion>
+    <MatCloudModulesVersion>1.3.0</MatCloudModulesVersion>
+  </PropertyGroup>
+</Project>

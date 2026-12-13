@@ -1,7 +1,7 @@
 // MatOffice Sheets – formulas after inserted/deleted rows and columns, copies, moves and renamed sheets.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { shiftFormula, moveFormula, renameSheetIn, deleteSheetIn, moveAreaIn, referencesOf } from '../../../src/MatOffice/wwwroot/js/sheets/engine/transform.js';
+import { shiftFormula, moveFormula, renameSheetIn, deleteSheetIn, moveAreaIn, referencesOf } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/transform.js';
 
 const rows = (f, at, count, sheetName = 'Sheet1', hostName = 'Sheet1') => shiftFormula(f, { hostName, sheetName, axis: 'row', at, count });
 const cols = (f, at, count) => shiftFormula(f, { hostName: 'Sheet1', sheetName: 'Sheet1', axis: 'col', at, count });

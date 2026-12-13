@@ -12,7 +12,7 @@ globalThis.document = {
 const sent = [];
 globalThis.window = { MatUi: { appMenu: { set: menus => sent.push(menus) } } };
 
-const { ShellMenus } = await import('../../../src/MatOffice/wwwroot/js/editor/shellmenus.js');
+const { ShellMenus } = await import('../../../src/MatOffice.Web/wwwroot/js/editor/shellmenus.js');
 
 function editor({ readOnly = false, bold = false, canUndo = true } = {}) {
   const ran = [];

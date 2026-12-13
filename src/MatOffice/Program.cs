@@ -40,6 +40,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<Assets>();
 builder.Services.AddSingleton<PasswordService>();
 builder.Services.AddScoped<CurrentUser>();
+builder.Services.AddScoped<MatOffice.Hosting.IOfficeShell, MatOfficeShell>();
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<ExternalSignInService>();

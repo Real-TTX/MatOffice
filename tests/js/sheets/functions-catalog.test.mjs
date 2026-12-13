@@ -3,9 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FUNCTIONS, CATEGORIES } from '../../../src/MatOffice/wwwroot/js/sheets/engine/functions/index.js';
+import { FUNCTIONS, CATEGORIES } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/functions/index.js';
 
-const file = new URL('../../../src/MatOffice/Resources/Texts/JsSheetsFunctions.json', import.meta.url);
+const file = new URL('../../../src/MatOffice.Web/Resources/Texts/JsSheetsFunctions.json', import.meta.url);
 const raw = readFileSync(file, 'utf8');
 const texts = JSON.parse(raw);
 const PREFIX = 'Js.Sheets.Fn.';

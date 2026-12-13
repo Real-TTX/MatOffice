@@ -2,11 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { workbook, evaluate } from './harness.mjs';
-import { tokenize, printTokens, toCanonical, toLocal } from '../../../src/MatOffice/wwwroot/js/sheets/engine/lexer.js';
-import { parse, FormulaSyntaxError } from '../../../src/MatOffice/wwwroot/js/sheets/engine/parser.js';
-import { colName, colIndex, parseArea, areaName, parseReference, sheetPrefix } from '../../../src/MatOffice/wwwroot/js/sheets/engine/address.js';
-import { serial, ymd, weekday, parseDate, parseTime } from '../../../src/MatOffice/wwwroot/js/sheets/engine/dates.js';
-import { parseNumber, numberToText, criteria, setLocale, compare } from '../../../src/MatOffice/wwwroot/js/sheets/engine/values.js';
+import { tokenize, printTokens, toCanonical, toLocal } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/lexer.js';
+import { parse, FormulaSyntaxError } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/parser.js';
+import { colName, colIndex, parseArea, areaName, parseReference, sheetPrefix } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/address.js';
+import { serial, ymd, weekday, parseDate, parseTime } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/dates.js';
+import { parseNumber, numberToText, criteria, setLocale, compare } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/values.js';
 
 test('addresses', () => {
   assert.equal(colName(0), 'A');

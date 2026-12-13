@@ -1,0 +1,14 @@
+{
+  "Office.Files.Unknown": { "en": "MatOffice cannot open files of the type '{0}'.", "de": "MatOffice kann Dateien vom Typ „{0}“ nicht öffnen." },
+  "Office.Files.NoExport": { "en": "MatOffice cannot write files of the type '{0}'.", "de": "MatOffice kann keine Dateien vom Typ „{0}“ schreiben." },
+  "Office.Files.Gone": { "en": "The file is no longer there, or you may not open it.", "de": "Die Datei ist nicht mehr da, oder du darfst sie nicht öffnen." },
+  "Office.Home.Title": { "en": "Office", "de": "Office" },
+  "Office.Home.Sub": { "en": "Texts, tables and presentations from your files", "de": "Texte, Tabellen und Präsentationen aus deinen Dateien" },
+  "Office.Home.Lead": { "en": "Open a file from your files: a Word document opens in Texts, an Excel workbook or a CSV file in Tables, a PowerPoint presentation in Presentations.", "de": "Öffne eine Datei aus deinen Dateien: Ein Word-Dokument öffnet sich in Texte, eine Excel-Arbeitsmappe oder eine CSV-Datei in Tabellen, eine PowerPoint-Präsentation in Präsentationen." },
+  "Office.Home.ReadOnly": { "en": "For now the files open to read. Editing and saving come next.", "de": "Vorerst öffnen sich die Dateien zum Lesen. Bearbeiten und Speichern kommen als Nächstes." },
+  "Office.App.Texts": { "en": "Texts", "de": "Texte" },
+  "Office.App.Tables": { "en": "Tables", "de": "Tabellen" },
+  "Office.App.Presentations": { "en": "Presentations", "de": "Präsentationen" },
+  "Office.Menu.Label": { "en": "Office", "de": "Office" },
+  "Office.Menu.Start": { "en": "Overview", "de": "Übersicht" }
+}

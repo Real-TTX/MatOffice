@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluate } from './harness.mjs';
-import { serial } from '../../../src/MatOffice/wwwroot/js/sheets/engine/dates.js';
+import { serial } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/dates.js';
 
 const approx = (value, tol = 1e-9) => ({ approx: value, tol });
 

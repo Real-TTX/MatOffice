@@ -1,8 +1,8 @@
 // MatOffice Sheets – a small workbook in memory for the tests of the formula engine (node --test "tests/js/sheets/*.test.mjs").
-import { Calc } from '../../../src/MatOffice/wwwroot/js/sheets/engine/calc.js';
-import '../../../src/MatOffice/wwwroot/js/sheets/engine/functions/index.js';
-import { parseCell, key, keyRow, keyCol } from '../../../src/MatOffice/wwwroot/js/sheets/engine/address.js';
-import { errorOf, FormulaError, setLocale } from '../../../src/MatOffice/wwwroot/js/sheets/engine/values.js';
+import { Calc } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/calc.js';
+import '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/functions/index.js';
+import { parseCell, key, keyRow, keyCol } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/address.js';
+import { errorOf, FormulaError, setLocale } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/values.js';
 
 /** The fixed "now" of the tests: 2026-01-15 12:00 local time (serial 46037.5). */
 export const NOW = new Date(2026, 0, 15, 12, 0, 0);

@@ -3,14 +3,14 @@
 import './fake-dom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Workbook } from '../../../src/MatOffice/wwwroot/js/sheets/model.js';
-import { Calc } from '../../../src/MatOffice/wwwroot/js/sheets/engine/calc.js';
-import '../../../src/MatOffice/wwwroot/js/sheets/engine/functions/index.js';
-import { Look } from '../../../src/MatOffice/wwwroot/js/sheets/look.js';
-import { Commands } from '../../../src/MatOffice/wwwroot/js/sheets/commands.js';
-import { chartData, renderChart, niceScale, CHART_TYPES } from '../../../src/MatOffice/wwwroot/js/sheets/charts.js';
-import { key } from '../../../src/MatOffice/wwwroot/js/sheets/engine/address.js';
-import { Filters } from '../../../src/MatOffice/wwwroot/js/sheets/filter.js';
+import { Workbook } from '../../../src/MatOffice.Web/wwwroot/js/sheets/model.js';
+import { Calc } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/calc.js';
+import '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/functions/index.js';
+import { Look } from '../../../src/MatOffice.Web/wwwroot/js/sheets/look.js';
+import { Commands } from '../../../src/MatOffice.Web/wwwroot/js/sheets/commands.js';
+import { chartData, renderChart, niceScale, CHART_TYPES } from '../../../src/MatOffice.Web/wwwroot/js/sheets/charts.js';
+import { key } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/address.js';
+import { Filters } from '../../../src/MatOffice.Web/wwwroot/js/sheets/filter.js';
 
 
 

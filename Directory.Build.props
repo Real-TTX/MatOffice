@@ -44,4 +44,7 @@
     <MatUiVersion>0.18.1</MatUiVersion>
   </PropertyGroup>
 
+  <!-- The version of the MatCloud module office (MatOffice.Web + MatOffice.CloudModule), its own SemVer: src/MatOffice.Module.props sets it. -->
+  <Import Project="src/MatOffice.Module.props" />
+
 </Project>

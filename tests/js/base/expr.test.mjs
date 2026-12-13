@@ -1,9 +1,9 @@
 // node --test tests/js/base — the expressions, values and criteria of MatOffice Base (pure modules of wwwroot/js/base).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Parser, compile, evaluate, exprToText, BaseError, likeRegex } from '../../../src/MatOffice/wwwroot/js/base/expr.js';
-import { parseCriteria, criteriaText, tidyCriteria, ruleHolds } from '../../../src/MatOffice/wwwroot/js/base/criteria.js';
-import { serialOf, isoOf, parseDate, parseNumber, formatValue, formatDate, DateVal, partsOf, roundHalfEven } from '../../../src/MatOffice/wwwroot/js/base/values.js';
+import { Parser, compile, evaluate, exprToText, BaseError, likeRegex } from '../../../src/MatOffice.Web/wwwroot/js/base/expr.js';
+import { parseCriteria, criteriaText, tidyCriteria, ruleHolds } from '../../../src/MatOffice.Web/wwwroot/js/base/criteria.js';
+import { serialOf, isoOf, parseDate, parseNumber, formatValue, formatDate, DateVal, partsOf, roundHalfEven } from '../../../src/MatOffice.Web/wwwroot/js/base/values.js';
 
 const clock = new Date(2026, 10, 7, 14, 30, 0); // 7 Nov 2026 14:30
 const ev = (text, vars = {}, lang = 'en') => evaluate(text, {

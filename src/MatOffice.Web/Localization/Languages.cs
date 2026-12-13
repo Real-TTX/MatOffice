@@ -1,13 +1,11 @@
 using System.Globalization;
-using MatOffice.Services;
-using Microsoft.AspNetCore.Localization;
 
 namespace MatOffice.Localization;
 
 /// <summary>
 /// The languages of the interface: English and German. The language comes from the signed-in person (their account), else from the choice on the sign-in page
 /// (a cookie), else from the browser (Accept-Language), else English. Only the UI culture changes: the request culture stays invariant, so numbers and dates in
-/// forms and query strings are always read the same way (the app formats dates itself, see <see cref="Dates"/>).
+/// forms and query strings are always read the same way (the app formats dates itself).
 /// </summary>
 public static class Languages
 {
@@ -60,22 +58,5 @@ public static class Languages
         {
             CultureInfo.CurrentUICulture = before;
         }
-    }
-}
-
-/// <summary>Account first (the session put the person into the request), then the cookie of the sign-in page; Accept-Language and the default follow in the pipeline.</summary>
-public sealed class AccountLanguageProvider : RequestCultureProvider
-{
-    public override Task<ProviderCultureResult?> DetermineProviderCultureResult(HttpContext httpContext)
-    {
-        var code = (httpContext.Items[CurrentUser.ItemKey] as UserSnapshot)?.Language;
-        if (!Languages.IsSupported(code))
-        {
-            code = httpContext.Request.Cookies[Languages.CookieName];
-        }
-
-        return Task.FromResult(Languages.IsSupported(code)
-            ? new ProviderCultureResult(CultureInfo.InvariantCulture.Name, Languages.Normalize(code))
-            : null);
     }
 }

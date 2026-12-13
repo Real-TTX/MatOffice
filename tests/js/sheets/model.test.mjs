@@ -2,12 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { Workbook } from '../../../src/MatOffice/wwwroot/js/sheets/model.js';
-import { Axis } from '../../../src/MatOffice/wwwroot/js/sheets/axis.js';
-import { key } from '../../../src/MatOffice/wwwroot/js/sheets/engine/address.js';
-import { sortCompare } from '../../../src/MatOffice/wwwroot/js/sheets/engine/values.js';
+import { Workbook } from '../../../src/MatOffice.Web/wwwroot/js/sheets/model.js';
+import { Axis } from '../../../src/MatOffice.Web/wwwroot/js/sheets/axis.js';
+import { key } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/address.js';
+import { sortCompare } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/values.js';
 
-const templates = new URL('../../../src/MatOffice/Resources/Templates/sheets/', import.meta.url);
+const templates = new URL('../../../src/MatOffice.Web/Resources/Templates/sheets/', import.meta.url);
 const localize = (node, lang) => {
   if (Array.isArray(node)) return node.map(n => localize(n, lang));
   if (node && typeof node === 'object') {

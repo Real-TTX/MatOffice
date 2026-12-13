@@ -18,7 +18,9 @@ public sealed class AppMenuTests
             dir = dir.Parent;
         }
 
-        return File.ReadAllText(Path.Combine([dir!.FullName, "src", "MatOffice", .. parts]));
+        // the editors and their frame are in MatOffice.Web, the rest of the app in MatOffice
+        var web = Path.Combine([dir!.FullName, "src", "MatOffice.Web", .. parts]);
+        return File.ReadAllText(File.Exists(web) ? web : Path.Combine([dir.FullName, "src", "MatOffice", .. parts]));
     }
 
     [Fact]
@@ -37,7 +39,8 @@ public sealed class AppMenuTests
     public void Both_layouts_carry_the_menus_and_the_editor_frame_keeps_them_current()
     {
         Assert.Contains("<template data-app-menu>@Html.Raw(AppMenus.ToJson(AppMenus.For(Me.IsAdmin)))</template>", Read("Pages", "Shared", "_Layout.cshtml"), StringComparison.Ordinal);
-        Assert.Contains("<template data-app-menu>{\"menus\":[]}</template>", Read("Pages", "Shared", "_LayoutEditor.cshtml"), StringComparison.Ordinal);
+        Assert.Contains("<template data-app-menu>{\"menus\":[]}</template>", Read("Pages", "Shared", "_EditorHostEnd.cshtml"), StringComparison.Ordinal);
+        Assert.Contains("<partial name=\"_EditorHostEnd\" optional=\"true\" />", Read("Pages", "Shared", "_LayoutEditor.cshtml"), StringComparison.Ordinal);
         var frame = Read("wwwroot", "js", "editor", "frame.js");
         Assert.Contains("ribbon.changed = () => shellMenus.update();", frame, StringComparison.Ordinal);
         Assert.Contains("    this.changed?.();\n  }", frame.Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);

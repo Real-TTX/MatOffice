@@ -4,7 +4,7 @@ import './fake-browser.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SheetsApp } from '../../../src/MatOffice/wwwroot/js/sheets/app.js';
+import { SheetsApp } from '../../../src/MatOffice.Web/wwwroot/js/sheets/app.js';
 
 const template = name => {
   const localize = (node, lang) => {
@@ -16,7 +16,7 @@ const template = name => {
     }
     return node;
   };
-  return localize(JSON.parse(readFileSync(new URL(`../../../src/MatOffice/Resources/Templates/sheets/${name}.json`, import.meta.url), 'utf8')), 'en');
+  return localize(JSON.parse(readFileSync(new URL(`../../../src/MatOffice.Web/Resources/Templates/sheets/${name}.json`, import.meta.url), 'utf8')), 'en');
 };
 
 function mount(content, { readOnly = false, answer = 'cancel' } = {}) {

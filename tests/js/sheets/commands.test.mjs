@@ -2,15 +2,15 @@
 // rows and columns, merges, number formats. The UI parts of the app are stubs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Workbook } from '../../../src/MatOffice/wwwroot/js/sheets/model.js';
-import { Calc } from '../../../src/MatOffice/wwwroot/js/sheets/engine/calc.js';
-import '../../../src/MatOffice/wwwroot/js/sheets/engine/functions/index.js';
-import { Selection } from '../../../src/MatOffice/wwwroot/js/sheets/selection.js';
-import { Look } from '../../../src/MatOffice/wwwroot/js/sheets/look.js';
-import { Commands } from '../../../src/MatOffice/wwwroot/js/sheets/commands.js';
-import { key } from '../../../src/MatOffice/wwwroot/js/sheets/engine/address.js';
-import { FormulaError, setLocale } from '../../../src/MatOffice/wwwroot/js/sheets/engine/values.js';
-import { splitText, Clipboard } from '../../../src/MatOffice/wwwroot/js/sheets/clipboard.js';
+import { Workbook } from '../../../src/MatOffice.Web/wwwroot/js/sheets/model.js';
+import { Calc } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/calc.js';
+import '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/functions/index.js';
+import { Selection } from '../../../src/MatOffice.Web/wwwroot/js/sheets/selection.js';
+import { Look } from '../../../src/MatOffice.Web/wwwroot/js/sheets/look.js';
+import { Commands } from '../../../src/MatOffice.Web/wwwroot/js/sheets/commands.js';
+import { key } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/address.js';
+import { FormulaError, setLocale } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/values.js';
+import { splitText, Clipboard } from '../../../src/MatOffice.Web/wwwroot/js/sheets/clipboard.js';
 
 function makeApp(cells = {}) {
   setLocale('en');

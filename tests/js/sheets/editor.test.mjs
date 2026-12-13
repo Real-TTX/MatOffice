@@ -3,9 +3,9 @@
 import './fake-browser.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Workbook } from '../../../src/MatOffice/wwwroot/js/sheets/model.js';
-import { Selection } from '../../../src/MatOffice/wwwroot/js/sheets/selection.js';
-import { CellEditor } from '../../../src/MatOffice/wwwroot/js/sheets/editor.js';
+import { Workbook } from '../../../src/MatOffice.Web/wwwroot/js/sheets/model.js';
+import { Selection } from '../../../src/MatOffice.Web/wwwroot/js/sheets/selection.js';
+import { CellEditor } from '../../../src/MatOffice.Web/wwwroot/js/sheets/editor.js';
 
 function makeEditor() {
   const wb = Workbook.load({ version: 1, active: 0, styles: [{}], sheets: [{ id: 's1', name: 'Sheet1', cells: { A1: { v: 5 } } }, { id: 's2', name: 'Other sheet', cells: {} }] });

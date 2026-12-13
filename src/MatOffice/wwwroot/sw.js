@@ -8,9 +8,9 @@ const VERSION = 'matoffice-v5';
 const PAGES = 'mo-pages';
 const DOCUMENTS = 'mo-documents';
 const SHELL = [
-  '/offline.html', '/js/offline.js', '/_content/MatUi/css/matui.tokens.css', '/_content/MatUi/css/matui.base.css', '/_content/MatUi/css/matui.shell.css', '/_content/MatUi/css/matui.controls.css', '/_content/MatUi/css/matui.forms.css', '/_content/MatUi/css/matui.pickers.css', '/_content/MatUi/css/matui.lists.css', '/_content/MatUi/css/matui.dialogs.css', '/_content/MatUi/css/matui.layout.css', '/_content/MatUi/css/matui.apps.css', '/_content/MatUi/js/matui.js', '/css/app.css', '/css/editor.css', '/favicon.svg', '/img/icon-192.png', '/img/icon-512.png',
+  '/offline.html', '/js/offline.js', '/_content/MatUi/css/matui.tokens.css', '/_content/MatUi/css/matui.base.css', '/_content/MatUi/css/matui.shell.css', '/_content/MatUi/css/matui.controls.css', '/_content/MatUi/css/matui.forms.css', '/_content/MatUi/css/matui.pickers.css', '/_content/MatUi/css/matui.lists.css', '/_content/MatUi/css/matui.dialogs.css', '/_content/MatUi/css/matui.layout.css', '/_content/MatUi/css/matui.apps.css', '/_content/MatUi/js/matui.js', '/css/app.css', '/_content/MatOffice.Web/css/editor.css', '/favicon.svg', '/img/icon-192.png', '/img/icon-512.png',
   '/img/logo/matoffice-logo.svg', '/img/logo/matoffice-logo-dark.svg', '/manifest.webmanifest',
-  '/js/editor/frame.js', '/js/editor/session.js', '/js/editor/util.js',
+  '/_content/MatOffice.Web/js/editor/frame.js', '/_content/MatOffice.Web/js/editor/session.js', '/_content/MatOffice.Web/js/editor/util.js',
 ];
 const MAX_PAGES = 12;
 const MAX_DOCUMENTS = 30;
@@ -34,7 +34,7 @@ self.addEventListener('message', event => {
 });
 
 function isStatic(url) {
-  return /^\/(_content\/MatUi|css|js|img)\//.test(url.pathname) || url.pathname === '/favicon.svg' || url.pathname === '/manifest.webmanifest' || url.pathname === '/offline.html';
+  return /^\/(_content\/(MatUi|MatOffice.Web)|css|js|img)\//.test(url.pathname) || url.pathname === '/favicon.svg' || url.pathname === '/manifest.webmanifest' || url.pathname === '/offline.html';
 }
 
 function isEditorPage(url) {
@@ -75,7 +75,7 @@ self.addEventListener('fetch', event => {
   }
 
   // the modules of the editors are loaded without a version in the address: from the network while there is one, so a new build is used at once
-  if (isStatic(url) && !url.search.includes('v=') && /^\/(js|css)\//.test(url.pathname)) { event.respondWith(networkFirst(request, VERSION, 500)); return; }
+  if (isStatic(url) && !url.search.includes('v=') && /^\/(_content\/MatOffice.Web\/)?(js|css)\//.test(url.pathname)) { event.respondWith(networkFirst(request, VERSION, 500)); return; }
 
   if (isStatic(url)) {
     event.respondWith(caches.open(VERSION).then(cache => cache.match(request).then(hit => {

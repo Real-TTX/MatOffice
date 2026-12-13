@@ -15,16 +15,19 @@ public sealed class Assets
     public Assets(IWebHostEnvironment env)
     {
         _env = env;
-        Sprite = Read(env, MatUi.Razor.UiAssets.Sprite) + Read(env, "img/app-icons.svg");
+        Sprite = Read(env, MatUi.Razor.UiAssets.Sprite) + Read(env, StaticRoot + "img/app-icons.svg");
         IconNames = System.Text.RegularExpressions.Regex.Matches(Sprite, "id=\"mat-i-([a-z0-9-]+)\"").Select(m => m.Groups[1].Value).ToHashSet();
     }
+
+    /// <summary>Where the files of this library are in the web root of a host (its static web assets).</summary>
+    public const string StaticRoot = "_content/MatOffice.Web/";
 
     public string Sprite { get; }
 
     public IReadOnlySet<string> IconNames { get; }
 
     /// <summary>The sprite of the ribbon of one editor (empty when the app has none).</summary>
-    public string SpriteOf(string slug) => _kindSprites.GetOrAdd(slug, s => Read(_env, $"img/icons-{s}.svg"));
+    public string SpriteOf(string slug) => _kindSprites.GetOrAdd(slug, s => Read(_env, $"{StaticRoot}img/icons-{s}.svg"));
 
     private static string Read(IWebHostEnvironment env, string path)
     {

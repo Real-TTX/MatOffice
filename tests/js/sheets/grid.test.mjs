@@ -3,14 +3,14 @@
 import { fakeContext } from './fake-browser.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Workbook } from '../../../src/MatOffice/wwwroot/js/sheets/model.js';
-import { Calc } from '../../../src/MatOffice/wwwroot/js/sheets/engine/calc.js';
-import '../../../src/MatOffice/wwwroot/js/sheets/engine/functions/index.js';
-import { Selection } from '../../../src/MatOffice/wwwroot/js/sheets/selection.js';
-import { Look } from '../../../src/MatOffice/wwwroot/js/sheets/look.js';
-import { Commands } from '../../../src/MatOffice/wwwroot/js/sheets/commands.js';
-import { Grid } from '../../../src/MatOffice/wwwroot/js/sheets/grid.js';
-import { key } from '../../../src/MatOffice/wwwroot/js/sheets/engine/address.js';
+import { Workbook } from '../../../src/MatOffice.Web/wwwroot/js/sheets/model.js';
+import { Calc } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/calc.js';
+import '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/functions/index.js';
+import { Selection } from '../../../src/MatOffice.Web/wwwroot/js/sheets/selection.js';
+import { Look } from '../../../src/MatOffice.Web/wwwroot/js/sheets/look.js';
+import { Commands } from '../../../src/MatOffice.Web/wwwroot/js/sheets/commands.js';
+import { Grid } from '../../../src/MatOffice.Web/wwwroot/js/sheets/grid.js';
+import { key } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/address.js';
 
 function makeApp() {
   const content = {

@@ -36,8 +36,8 @@ public sealed partial class TextCatalogTests
     [Fact]
     public void Every_key_of_the_code_is_in_the_catalog()
     {
-        var source = Path.Combine(FindRoot(), "src", "MatOffice");
-        var files = Directory.EnumerateFiles(source, "*.*", SearchOption.AllDirectories)
+        var root = FindRoot();
+        var files = new[] { "MatOffice", "MatOffice.Web" }.SelectMany(p => Directory.EnumerateFiles(Path.Combine(root, "src", p), "*.*", SearchOption.AllDirectories))
             .Where(f => (f.EndsWith(".cs", StringComparison.Ordinal) || f.EndsWith(".cshtml", StringComparison.Ordinal))
                         && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
@@ -61,7 +61,7 @@ public sealed partial class TextCatalogTests
     [Fact]
     public void Every_key_of_the_editors_is_in_the_catalog()
     {
-        var folder = Path.Combine(FindRoot(), "src", "MatOffice", "wwwroot", "js");
+        var folder = Path.Combine(FindRoot(), "src", "MatOffice.Web", "wwwroot", "js");
         var used = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var file in Directory.EnumerateFiles(folder, "*.js", SearchOption.AllDirectories).Where(f => !f.Contains($"{Path.DirectorySeparatorChar}lib{Path.DirectorySeparatorChar}", StringComparison.Ordinal)))
         {

@@ -56,7 +56,7 @@ public sealed class PlatformTests
         foreach (var launcher in contributes.Launchers)
         {
             // the picture is a file of the app, the address the list of its app, "New …" the page New with the app chosen
-            Assert.True(File.Exists(Path.Combine(Root(), "src", "MatOffice", "wwwroot", launcher.Icon.TrimStart('/').Replace('/', Path.DirectorySeparatorChar))), launcher.Icon);
+            Assert.True(File.Exists(WebFile(launcher.Icon)), launcher.Icon);
             Assert.Equal("/" + launcher.Id, launcher.Url);
             Assert.Equal("/Documents/New?kind=" + launcher.Id, Assert.Single(contributes.QuickActions, q => q.Launcher == launcher.Id).Url);
         }
@@ -212,5 +212,14 @@ public sealed class PlatformTests
         }
 
         return dir?.FullName ?? throw new InvalidOperationException("MatOffice.slnx not found.");
+    }
+
+    /// <summary>The file behind an address of the app: MatOffice.Web's static files under /_content/MatOffice.Web/, the app's own under wwwroot.</summary>
+    private static string WebFile(string url)
+    {
+        const string Library = "/_content/MatOffice.Web/";
+        return url.StartsWith(Library, StringComparison.Ordinal)
+            ? Path.Combine(Root(), "src", "MatOffice.Web", "wwwroot", url[Library.Length..].Replace('/', Path.DirectorySeparatorChar))
+            : Path.Combine(Root(), "src", "MatOffice", "wwwroot", url.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
     }
 }

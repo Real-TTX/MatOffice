@@ -258,8 +258,8 @@ public sealed class SlidesFormatTests
     public void The_editor_has_the_same_layouts_and_designs()
     {
         var root = FindRoot();
-        Assert.True(JsonNode.DeepEquals(Strip(SlidesData.RawLayouts), FromScript(Path.Combine(root, "src", "MatOffice", "wwwroot", "js", "slides", "layouts-data.js"))), "layouts-data.js differs from layouts.json");
-        Assert.True(JsonNode.DeepEquals(Strip(SlidesData.RawThemes), FromScript(Path.Combine(root, "src", "MatOffice", "wwwroot", "js", "slides", "themes-data.js"))), "themes-data.js differs from themes.json");
+        Assert.True(JsonNode.DeepEquals(Strip(SlidesData.RawLayouts), FromScript(Path.Combine(root, "src", "MatOffice.Web", "wwwroot", "js", "slides", "layouts-data.js"))), "layouts-data.js differs from layouts.json");
+        Assert.True(JsonNode.DeepEquals(Strip(SlidesData.RawThemes), FromScript(Path.Combine(root, "src", "MatOffice.Web", "wwwroot", "js", "slides", "themes-data.js"))), "themes-data.js differs from themes.json");
         Assert.True(SlidesData.ThemeIds.Count() >= 8);
     }
 

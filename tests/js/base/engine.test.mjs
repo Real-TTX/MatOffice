@@ -1,14 +1,14 @@
 // node --test tests/js/base — the SQL parser, the query engine, the design grid and the database model of MatOffice Base.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseSql, toSql, renameInSql, queryType } from '../../../src/MatOffice/wwwroot/js/base/sql.js';
-import { runSelect, planAction, parametersOf, paramValues, runQueryObject } from '../../../src/MatOffice/wwwroot/js/base/engine.js';
-import { designToStatement, statementToDesign, designToSql, sqlToDesign, emptyDesign, emptyColumn, splitAlias } from '../../../src/MatOffice/wwwroot/js/base/qbe.js';
+import { parseSql, toSql, renameInSql, queryType } from '../../../src/MatOffice.Web/wwwroot/js/base/sql.js';
+import { runSelect, planAction, parametersOf, paramValues, runQueryObject } from '../../../src/MatOffice.Web/wwwroot/js/base/engine.js';
+import { designToStatement, statementToDesign, designToSql, sqlToDesign, emptyDesign, emptyColumn, splitAlias } from '../../../src/MatOffice.Web/wwwroot/js/base/qbe.js';
 import {
   saveRecord, deleteRecords, planDelete, previewFieldChange, applyFieldChange, relationshipProblem, coerce, parseInput, renameField, renameObject,
   defaultValues, checkRecord, compactDb, primaryKeyProblem, orientRelationship, relationshipKind, lookupOptions, tableByName,
-} from '../../../src/MatOffice/wwwroot/js/base/model.js';
-import { isoOf } from '../../../src/MatOffice/wwwroot/js/base/values.js';
+} from '../../../src/MatOffice.Web/wwwroot/js/base/model.js';
+import { isoOf } from '../../../src/MatOffice.Web/wwwroot/js/base/values.js';
 import { sampleDb } from './fixture.mjs';
 
 const values = res => res.rows.map(r => r.v.map(v => (v && typeof v === 'object' && 's' in v ? isoOf(v.s) : v)));

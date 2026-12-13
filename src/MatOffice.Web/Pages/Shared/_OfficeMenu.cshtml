@@ -1,0 +1,14 @@
+@model bool
+@*
+    The menu of /Office in a host's switcher of menus (MatCloud). Model: whether it is the menu shown. The files themselves are opened from where they are
+    (the Drive); the menu only leads to the overview.
+*@
+@{
+    var path = Context.Request.Path.Value ?? "/";
+    var onHome = path.Equals(MatOffice.Office.OfficeWeb.Home, StringComparison.OrdinalIgnoreCase);
+}
+<nav class="mat-nav__scroll" aria-label="@Text.T("Office.Menu.Label")" data-nav-panel="office" hidden="@(!Model)">
+    <ul class="mat-nav__list">
+        <li><a class="mat-nav__item@(onHome ? " is-active" : string.Empty)" aria-current="@(onHome ? "page" : null)" href="@MatOffice.Office.OfficeWeb.Home">@Ui.Icon("home")<span>@Text.T("Office.Menu.Start")</span></a></li>
+    </ul>
+</nav>

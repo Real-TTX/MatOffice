@@ -1,11 +1,13 @@
 @inject Assets Toolkit
-@inject CurrentUser Me
+@inject MatOffice.Hosting.IOfficeShell Shell
 @{
     // The frame of the four editors (the special UI of the app, like the office suites): title bar, ribbon, the work area of the app, status bar, the backstage of
-    // "File". The scripts fill it (wwwroot/js/editor/frame.js and wwwroot/js/<app>/app.js); the server only says what is open and where it lives.
-    var user = Me.Snapshot;
+    // "File". The scripts fill it (wwwroot/js/editor/frame.js and wwwroot/js/<app>/app.js); the server only says what is open and where it lives. The host only
+    // says who looks (IOfficeShell) and may add to the head and the end of the page (the optional partials _EditorHostHead and _EditorHostEnd).
+    var user = Shell.Viewer;
     var theme = user?.Theme is "light" or "dark" ? user.Theme : null;
     var e = (MatOffice.Pages.EditorPage)ViewData["Editor"]!;
+    const string Root = "/_content/MatOffice.Web/";
 }
 <!DOCTYPE html>
 <html @ClientTexts.RootAttributes() data-app="@Ui.AppId" data-look="airy" data-kind="@e.Slug" data-scheme="@(user?.Scheme ?? "standard")" data-theme="@theme">
@@ -16,9 +18,8 @@
     <meta name="theme-color" content="@e.Colour" />
     <meta name="robots" content="noindex" />
     <title>@e.Title · @Ui.AppName</title>
-    <link rel="icon" type="image/svg+xml" href="~/img/logo/@(e.Slug)-favicon.svg" />
-    <link rel="manifest" href="~/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="~/img/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="@(Root)img/logo/@(e.Slug)-favicon.svg" />
+    <partial name="_EditorHostHead" optional="true" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <script src="@MatUi.Razor.UiAssets.BootScript" asp-append-version="true"></script>
@@ -26,8 +27,8 @@
     {
         <link rel="stylesheet" href="@stylesheet" asp-append-version="true" />
     }
-    <link rel="stylesheet" href="~/css/editor.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/@(e.Slug).css" asp-append-version="true" />
+    <link rel="stylesheet" href="@(Root)css/editor.css" asp-append-version="true" />
+    <link rel="stylesheet" href="@(Root)css/@(e.Slug).css" asp-append-version="true" />
 </head>
 <body class="mo-ed mo-ed--@e.Slug">
     @Html.Raw(Toolkit.Sprite)
@@ -35,10 +36,10 @@
 
     <div class="mo-app" id="mo-editor" data-api="@e.Api" data-mode="@e.Mode" data-kind="@e.Slug" data-back="@e.BackUrl">
         <header class="mo-titlebar">
-            <a class="mo-titlebar__back" id="mo-back" href="@e.BackUrl" aria-label="@L["Editor.Back"]" data-tip="@L["Editor.Back"]">@Ui.Icon("back")</a>
+            <a class="mo-titlebar__back" id="mo-back" href="@e.BackUrl" aria-label="@Text.T("Editor.Back")" data-tip="@Text.T("Editor.Back")">@Ui.Icon("back")</a>
             <span class="mo-titlebar__app" aria-hidden="true">@Ui.Icon("kind-" + e.Slug)</span>
-            <span class="mo-titlebar__kind">@L["Kinds." + e.KindName]</span>
-            <label class="mat-sr-only" for="mo-name">@L["Common.Name"]</label>
+            <span class="mo-titlebar__kind">@Text.T("Kinds." + e.KindName)</span>
+            <label class="mat-sr-only" for="mo-name">@Text.T("Common.Name")</label>
             <input class="mo-titlebar__name" id="mo-name" value="@e.Title" autocomplete="off" spellcheck="false" />
             <button type="button" class="mo-titlebar__btn" id="mo-star" hidden></button>
             <span class="mo-state" id="mo-state" role="status"></span>
@@ -46,11 +47,19 @@
             <span class="mo-titlebar__spacer"></span>
             @if (e.ShareUrl is not null)
             {
-                <a class="mat-btn mat-btn--sm mo-titlebar__share" href="@e.ShareUrl">@Ui.Icon("users")<span>@L["Editor.Share"]</span></a>
+                <a class="mat-btn mat-btn--sm mo-titlebar__share" href="@e.ShareUrl">@Ui.Icon("users")<span>@Text.T("Editor.Share")</span></a>
             }
             @if (user is not null)
             {
-                <a class="mo-titlebar__user" href="/home" title="@user.DisplayName"><span class="mat-avatar mat-avatar--sm" aria-hidden="true">@Ui.Initials(user.DisplayName)</span><span class="mat-sr-only">@user.DisplayName</span></a>
+                var initials = Ui.Initials(user.DisplayName);
+                if (user.HomeUrl is not null)
+                {
+                    <a class="mo-titlebar__user" href="@user.HomeUrl" title="@user.DisplayName"><span class="mat-avatar mat-avatar--sm" aria-hidden="true">@initials</span><span class="mat-sr-only">@user.DisplayName</span></a>
+                }
+                else
+                {
+                    <span class="mo-titlebar__user" title="@user.DisplayName"><span class="mat-avatar mat-avatar--sm" aria-hidden="true">@initials</span><span class="mat-sr-only">@user.DisplayName</span></span>
+                }
             }
             else if (e.GuestName is not null)
             {
@@ -60,7 +69,7 @@
         <div class="mo-ribbon" id="mo-ribbon"></div>
         <div class="mo-banner" id="mo-banner" role="status" hidden></div>
         <main class="mo-work" id="mo-work" tabindex="-1">
-            <div class="mo-loading" role="status"><span class="mo-loading__spinner" aria-hidden="true"></span><span>@L["Editor.Loading"]</span></div>
+            <div class="mo-loading" role="status"><span class="mo-loading__spinner" aria-hidden="true"></span><span>@Text.T("Editor.Loading")</span></div>
         </main>
         <footer class="mo-statusbar" id="mo-statusbar"></footer>
         <div class="mo-backstage" id="mo-backstage" hidden></div>
@@ -69,14 +78,13 @@
     @* markup a page adds for its editor (rarely needed: the editors build their dialogs in script) *@
     @RenderBody()
 
-    @* The menus of the editor in a shell's bar (MatOS's status bar): built from the ribbon in the browser (js/editor/shellmenus.js, MatUi.appMenu.set); the template only
-       names the shells, which MatPlatform's MatAppMenuTagHelper writes (data-app-shell from MAT_FRAME_ANCESTORS). *@
-    <template data-app-menu>{"menus":[]}</template>
+    @* what the host adds (MatOffice: the template of the menus in a shell's bar, js/editor/shellmenus.js) *@
+    <partial name="_EditorHostEnd" optional="true" />
 
     @* the anti-forgery token of the page: the scripts send it with their requests *@
     <form hidden data-page-token>@Html.AntiForgeryToken()</form>
     @ClientTexts.Script()
     <script src="@MatUi.Razor.UiAssets.Script" asp-append-version="true"></script>
-    <script type="module" src="~/js/@(e.Slug)/app.js" asp-append-version="true"></script>
+    <script type="module" src="@(Root)js/@(e.Slug)/app.js" asp-append-version="true"></script>
 </body>
 </html>

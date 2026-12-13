@@ -115,7 +115,7 @@ public sealed class MatOfficePlatform(InstanceService instance, ILogger<MatOffic
     /// <summary>The launcher of one app (<c>/docs</c> …: its documents and templates) with its "New …" (<c>/Documents/New?kind=docs</c>: the app chosen).</summary>
     private static void Launcher(MatPlatformBuilder o, string slug, string label, string newLabel, string accent)
     {
-        o.Launcher(slug, label, $"/img/logo/{slug}-favicon.svg", "/" + slug, accent: accent);
+        o.Launcher(slug, label, $"/_content/MatOffice.Web/img/logo/{slug}-favicon.svg", "/" + slug, accent: accent);
         o.QuickAction(slug, newLabel, "plus", url: "/Documents/New?kind=" + slug);
     }
 

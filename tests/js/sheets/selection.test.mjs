@@ -1,7 +1,7 @@
 // MatOffice Sheets – the selection: merged cells are selected whole, Enter/Tab walk through a range, whole rows and columns.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Selection } from '../../../src/MatOffice/wwwroot/js/sheets/selection.js';
+import { Selection } from '../../../src/MatOffice.Web/wwwroot/js/sheets/selection.js';
 
 const merges = [{ r1: 1, c1: 1, r2: 2, c2: 3 }];
 const mergeAt = (r, c) => merges.find(m => r >= m.r1 && r <= m.r2 && c >= m.c1 && c <= m.c2) || null;

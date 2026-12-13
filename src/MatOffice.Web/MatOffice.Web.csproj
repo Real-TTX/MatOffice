@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    MatOffice.Web: the product side of MatOffice that a host takes (MatDesign docs/PRODUCT-MODULES.md, layer 3): the file formats (Formats/, the templates), the
+    text catalog (en + de), the editors (wwwroot/js and css: the frame and Docs, Sheets, Slides, Base, served under /_content/MatOffice.Web/), their layout
+    (_LayoutEditor) and the pages that open a file a host hands over (Pages/Office, OfficeFiles). It knows nothing of MatCloud: a host plugs in through its own
+    seams (IOfficeFiles, IOfficeShell). MatOffice takes it as a project, MatCloud as the package MatOffice.Web (with MatOffice.CloudModule).
+  -->
+  <PropertyGroup>
+    <RootNamespace>MatOffice</RootNamespace>
+    <AssemblyName>MatOffice.Web</AssemblyName>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <IsPackable>true</IsPackable>
+    <PackageId>MatOffice.Web</PackageId>
+    <Version>$(MatOfficeModuleVersion)</Version>
+    <Description>MatOffice's editors, file formats and texts as a Razor class library: the product side of the MatCloud module office.</Description>
+    <RepositoryUrl>https://github.com/Real-TTX/MatOffice</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.105.*" />
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.*" />
+    <PackageReference Include="HtmlSanitizer" Version="9.*" />
+    <PackageReference Include="MatUi" Version="$(MatUiVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MatOffice.Tests" />
+    <EmbeddedResource Include="Resources\Texts\*.json" />
+    <EmbeddedResource Include="Resources\Templates\**\*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.AspNetCore.Builder" />
+    <Using Include="Microsoft.AspNetCore.Hosting" />
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="Microsoft.AspNetCore.Routing" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+</Project>

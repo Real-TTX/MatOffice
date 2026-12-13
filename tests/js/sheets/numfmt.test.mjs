@@ -1,7 +1,7 @@
 // MatOffice Sheets – number formats: the text Excel shows for a value under a format code, typed input, decimals.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatValue, formatKind, changeDecimals, parseInput, formatForEdit, general, roundFixed, presets } from '../../../src/MatOffice/wwwroot/js/sheets/engine/numfmt.js';
+import { formatValue, formatKind, changeDecimals, parseInput, formatForEdit, general, roundFixed, presets } from '../../../src/MatOffice.Web/wwwroot/js/sheets/engine/numfmt.js';
 
 const f = (v, code, locale = 'en') => formatValue(v, code, { locale }).text;
 
