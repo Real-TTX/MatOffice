@@ -124,7 +124,7 @@ export class Canvas {
   /** The size of the stage and where the slide sits in it. */
   layout() {
     const { w, h } = this.app.content.size;
-    const sw = this.stage.clientWidth, sh = this.stage.clientHeight;
+    const { w: sw, h: sh } = this.room();
     const margin = this.app.phone ? 10 : 28;
     const width = w * this.zoom, height = h * this.zoom;
     const outerW = Math.max(sw, width + margin * 2), outerH = Math.max(sh, height + margin * 2);
@@ -139,10 +139,20 @@ export class Canvas {
     this.overlay.classList.toggle('has-guides', !!this.app.view.guides);
   }
 
+  /** The room inside the stage in whole pixels, rounded down. clientWidth/clientHeight round to the nearest pixel (406.5 -> 407 at a display
+      scaling of 125 %): a sheet that big overflowed by half a pixel, the scroll bars came, the fitted slide shrank, they went and it grew again –
+      the slide flickered between two sizes for good. */
+  room() {
+    const s = this.stage;
+    const r = s.getBoundingClientRect();
+    return { w: Math.max(0, Math.floor(r.width - (s.offsetWidth - s.clientWidth))), h: Math.max(0, Math.floor(r.height - (s.offsetHeight - s.clientHeight))) };
+  }
+
   fitZoom() {
     const { w, h } = this.app.content.size;
     const margin = this.app.phone ? 20 : 56;
-    const sw = this.stage.clientWidth - margin, sh = this.stage.clientHeight - margin;
+    const room = this.room();
+    const sw = room.w - margin, sh = room.h - margin;
     if (sw <= 0 || sh <= 0) return;
     this.zoom = Math.max(0.05, Math.min(4, Math.min(sw / w, sh / h)));
     this.fit = true;
