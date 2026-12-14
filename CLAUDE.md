@@ -37,7 +37,7 @@ Accent: office blue `#205a8e` (white text 7.2:1; links, hover and the dark varia
 
 ```
 src/MatOffice
-  Program.cs                 composition root: services, cookie auth (+ MatIdentity), antiforgery header, razor conventions (/docs … = Documents/Index), rate limit, static files, endpoints
+  Program.cs                 composition root: services, cookie auth (+ MatIdentity), antiforgery header, razor conventions (/docs … = Documents/Index next to /home; not AddPageRoute, which stops /home from making links), rate limit, static files, endpoints
   Infrastructure.cs          HealthCheck (--healthcheck), Database.MigrateWithRetry, SecurityHeaders (CSP; editor pages /docs/ /sheets/ /slides/ /base/ /h/ /s/ also allow inline STYLES),
                              MaintenanceService (InstanceService.CleanUpAsync every 6 h), EmptyStringBinderProvider
   Data/                      Entities.cs (User, UserSession, Document, DocumentMember, DocumentVisit, DocumentVersion, HostClient (+ ConsumerId, ManagedBy of its binding), HostSession,
@@ -95,7 +95,8 @@ src/MatOffice.CloudModule    the adapter of the MatCloud module office (layer 4)
                              MatCloudOfficeShell, MatCloudOfficeFiles (ICloudFiles.Resolve/Info/OpenRead/Save/Create/OpenUrl for the person in the browser; overwrite = a save
                              against the version as it is now). References only MatCloud.Modules (PrivateAssets="all") and MatOffice.Web.
 src/MatOffice.Module.props   MatOfficeModuleVersion (both packages) and MatCloudModulesVersion; .github/workflows/module.yml publishes them (tag MatOffice.Module/v<x>)
-tests/MatOffice.Tests         unit + database tests (AccountTests, TextCatalogTests, PlatformTests (definition, bindings, the app in memory), per app <Kind>*Tests, OfficeFilesTests)
+tests/MatOffice.Tests         unit + database tests (AccountTests, TextCatalogTests, PlatformTests (definition, bindings, the app in memory), per app <Kind>*Tests, OfficeFilesTests,
+                             StartPageTests (the forms of /home and /<app> post to their own address))
 tests/MatOffice.CloudModule.Tests  the adapter: facts, translation, references only the SDK
 docs/EDITORS.md              the contract between the frame and the four editors (ribbon items, ctx, content check)
 ```

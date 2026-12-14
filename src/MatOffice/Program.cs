@@ -15,6 +15,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Microsoft.EntityFrameworkCore;
 
 if (args.Contains("--healthcheck"))
@@ -134,8 +135,13 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AllowAnonymousToPage("/Public/Link");
     options.Conventions.AllowAnonymousToPage("/Host");
 
-    // the start page of each app: /docs, /sheets, /slides, /base (the documents of that kind and its templates)
-    options.Conventions.AddPageRoute("/Documents/Index", "{kind:regex(^(docs|sheets|slides|base)$)}");
+    // the start page of each app: /docs, /sheets, /slides, /base (the documents of that kind and its templates), next to /home.
+    // Not AddPageRoute: it switches off the link generation of the page's own route, so on /home asp-page-handler found no address
+    // (action="", the post went to /home without a handler and the page rendered without OnGet: 500). Order -1: a link from /docs … stays there.
+    options.Conventions.AddPageRouteModelConvention("/Documents/Index", model => model.Selectors.Add(new SelectorModel
+    {
+        AttributeRouteModel = new AttributeRouteModel { Template = "{kind:regex(^(docs|sheets|slides|base)$)}", Order = -1 },
+    }));
     options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
 }).AddMvcOptions(o =>
 {
