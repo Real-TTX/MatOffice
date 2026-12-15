@@ -22,6 +22,9 @@ public static class OfficeWeb
     /// <summary>Where the editor reads a file (plus the token).</summary>
     public const string FilesApi = "/live/office/files";
 
+    /// <summary>The look of the start page (<c>/Office</c>): the host links it in the head of the module's pages.</summary>
+    public const string HomeStylesheet = "/_content/MatOffice.Web/css/office-home.css";
+
     /// <summary>The services MatOffice.Web needs in a host that does not register them itself (the sprites). The host adds <see cref="IOfficeShell"/> and <see cref="IOfficeFiles"/>.</summary>
     public static IServiceCollection AddOfficeWeb(this IServiceCollection services)
     {

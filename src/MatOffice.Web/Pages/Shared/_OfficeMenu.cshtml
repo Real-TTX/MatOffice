@@ -1,14 +1,21 @@
 @model bool
 @*
-    The menu of /Office in a host's switcher of menus (MatCloud). Model: whether it is the menu shown. The files themselves are opened from where they are
-    (the Drive); the menu only leads to the overview.
+    The menu of /Office in a host's switcher of menus (MatCloud). Model: whether it is the menu shown. The overview (new files, recent files) and the same list
+    for one app (?kind=); the files themselves are opened from the list or from where they are (the Drive).
 *@
 @{
     var path = Context.Request.Path.Value ?? "/";
     var onHome = path.Equals(MatOffice.Office.OfficeWeb.Home, StringComparison.OrdinalIgnoreCase);
+    var current = onHome ? MatOffice.Office.OfficeStart.AppOf(Context.Request.Query["kind"].ToString()) : null;
 }
 <nav class="mat-nav__scroll" aria-label="@Text.T("Office.Menu.Label")" data-nav-panel="office" hidden="@(!Model)">
     <ul class="mat-nav__list">
-        <li><a class="mat-nav__item@(onHome ? " is-active" : string.Empty)" aria-current="@(onHome ? "page" : null)" href="@MatOffice.Office.OfficeWeb.Home">@Ui.Icon("home")<span>@Text.T("Office.Menu.Start")</span></a></li>
+        <li><a class="mat-nav__item@(onHome && current is null ? " is-active" : string.Empty)" aria-current="@(onHome && current is null ? "page" : null)" href="@MatOffice.Office.OfficeWeb.Home">@Ui.Icon("home")<span>@Text.T("Office.Menu.Start")</span></a></li>
+        <li class="mat-nav__group" role="presentation">@Text.T("Office.Menu.Apps")</li>
+        @foreach (var app in MatOffice.Office.OfficeStart.Apps)
+        {
+            var on = current == app;
+            <li><a class="mat-nav__item mo-home--@app.Handler.Slug@(on ? " is-active" : string.Empty)" aria-current="@(on ? "page" : null)" href="@(MatOffice.Office.OfficeWeb.Home + "?kind=" + app.Filter)">@Ui.Icon(app.Icon, "mo-home__app-icon")<span>@app.Name</span></a></li>
+        }
     </ul>
 </nav>

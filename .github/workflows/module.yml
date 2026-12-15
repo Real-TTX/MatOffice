@@ -15,6 +15,7 @@ on:
       - 'src/MatOffice.Module.props'
       - 'tests/MatOffice.CloudModule.Tests/**'
       - 'tests/MatOffice.Tests/OfficeFilesTests.cs'
+      - 'tests/MatOffice.Tests/OfficeStartTests.cs'
       - 'Directory.Build.props'
       - 'nuget.config'
       - 'global.json'
@@ -27,6 +28,7 @@ on:
       - 'src/MatOffice.Module.props'
       - 'tests/MatOffice.CloudModule.Tests/**'
       - 'tests/MatOffice.Tests/OfficeFilesTests.cs'
+      - 'tests/MatOffice.Tests/OfficeStartTests.cs'
       - 'Directory.Build.props'
       - 'nuget.config'
       - 'global.json'
@@ -56,7 +58,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Test the product (the files a host hands over)
-        run: dotnet test tests/MatOffice.Tests -c Release --filter "FullyQualifiedName~OfficeFilesTests|FullyQualifiedName~TextCatalogTests|FullyQualifiedName~KindsTests" --logger GitHubActions
+        run: dotnet test tests/MatOffice.Tests -c Release --filter "FullyQualifiedName~OfficeFilesTests|FullyQualifiedName~OfficeStartTests|FullyQualifiedName~TextCatalogTests|FullyQualifiedName~KindsTests" --logger GitHubActions
 
       - name: Test the adapter
         run: dotnet test tests/MatOffice.CloudModule.Tests -c Release --logger GitHubActions

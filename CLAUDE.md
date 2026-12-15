@@ -77,14 +77,18 @@ src/MatOffice.Web            THE product side as a Razor class library (MatDesig
                              (Docs/, Sheets/, Slides/, Base/): Normalize (the server never trusts the browser), templates, Import/Export (docx, xlsx, csv, pptx …)
   Localization/, Resources/  the text catalog (en + de), one file per area; Js*.json = texts of the scripts (key Js.*); Resources/Templates
   Services/                  Ui (icons, logo, bytes), Assets (sprites from /_content/MatOffice.Web/img, per editor icons-<slug>.svg), Outcome
-  Hosting/                   IOfficeShell (+ OfficeViewer), IOfficeFiles (+ OfficeFile with its Version = the host's ETag, OfficeSave: find, read, save with If-Match, a copy)
+  Hosting/                   IOfficeShell (+ OfficeViewer), IOfficeFiles (+ OfficeFile with its Version = the host's ETag, OfficeSave: find, read, save with If-Match, a copy; since module 1.2
+                             ListAsync = the person's files of some extensions used last first or found by name (OfficeEntry), HomeAsync = where new files go (OfficePlace), CreateAsync = a new file there)
   Office/                    OfficeFiles (a host's file read and converted for its editor; save with the version the editor started from – 412 when changed meanwhile,
                              overwrite only by choice; a copy next to it; an empty file written as a blank one at once; export), OfficeFidelity (what a docx/xlsx/pptx holds that
                              the editors cannot write back – charts, SmartArt, embedded objects, video/audio, macros, pivot tables, links, tracked changes: such a file
                              opens to read with "Als Kopie bearbeiten"), OfficeWeb (AddOfficeWeb, MapOfficeFileRoutes: /live/office/files/{token} GET, PUT (save), POST /copy,
-                             /revision, /export, /close; changes need the page's anti-forgery token) – phase 3 of MatCloud docs/OFFICE-IN-MATCLOUD.md
+                             /revision, /export, /close; changes need the page's anti-forgery token) – phase 3 of MatCloud docs/OFFICE-IN-MATCLOUD.md; OfficeStart (the start page
+                             of /Office: Apps = Texte/Tabellen/Präsentationen with the extensions of the file handlers and the filter ?kind=text|table|presentation, Starters = the blank file
+                             of each and one template of each, CreateAsync = a real docx/xlsx/pptx from the template at the person's place, RecentAsync, When = "vor 5 Minuten")
   Pages/                     Shared/_LayoutEditor (the frame of the editors; the host's optional partials _EditorHostHead/_EditorHostEnd), Shared/_OfficeMenu (MatCloud's menu),
-                             EditorPage, OfficeHost/Index (/Office), OfficeHost/Open (/Office/Open?file=: 404 without IOfficeFiles; the folder is not Pages/Office: page paths are one namespace in a host, MatDrive.Web has Pages/Office)
+                             EditorPage, OfficeHost/Index (/Office: "Neu beginnen" (a form per card, POST ?handler=New, then the editor), "Zuletzt verwendet" with a search ?q= and the filter per app; its look
+                             wwwroot/css/office-home.css, prefix mo-home-, linked by the host: ICloudModule.Stylesheets), OfficeHost/Open (/Office/Open?file=: 404 without IOfficeFiles; the folder is not Pages/Office: page paths are one namespace in a host, MatDrive.Web has Pages/Office)
   wwwroot/js/editor/         the shared frame of the editors: frame.js (title bar, ribbon builder, backstage, status bar, popovers, palette), shellmenus.js (the ribbon and the
                              backstage as the menus of a shell's bar: MatOS's status bar, sent through MatUi.appMenu after every refresh of the ribbon), session.js (load, autosave,
                              conflicts, offline queue, polling), util.js (t, el, icon, request, dialog, History …) – contract in docs/EDITORS.md
@@ -93,10 +97,10 @@ src/MatOffice.Web            THE product side as a Razor class library (MatDesig
 src/MatOffice.CloudModule    the adapter of the MatCloud module office (layer 4): OfficeModule (ICloudModule: app office, /Office, FileHandlers Texte/Tabellen/Präsentationen
                              (docx | xlsx, csv, tsv | pptx, rank 10, View | Edit | Create: Neues Dokument / Neue Tabelle / Neue Präsentation), EditorPages /Office/Open),
                              MatCloudOfficeShell, MatCloudOfficeFiles (ICloudFiles.Resolve/Info/OpenRead/Save/Create/OpenUrl for the person in the browser; overwrite = a save
-                             against the version as it is now). References only MatCloud.Modules (PrivateAssets="all") and MatOffice.Web.
+                             against the version as it is now; ListAsync/HomeAsync/CreateAsync over ICloudFiles.FilesAsync/HomeAsync of MatCloud.Modules 1.6). References only MatCloud.Modules (PrivateAssets="all") and MatOffice.Web.
 src/MatOffice.Module.props   MatOfficeModuleVersion (both packages) and MatCloudModulesVersion; .github/workflows/module.yml publishes them (tag MatOffice.Module/v<x>)
 tests/MatOffice.Tests         unit + database tests (AccountTests, TextCatalogTests, PlatformTests (definition, bindings, the app in memory), per app <Kind>*Tests, OfficeFilesTests,
-                             StartPageTests (the forms of /home and /<app> post to their own address))
+                             StartPageTests (the forms of /home and /<app> post to their own address), OfficeStartTests (the start page of /Office: new files, the list, the page in a test server))
 tests/MatOffice.CloudModule.Tests  the adapter: facts, translation, references only the SDK
 docs/EDITORS.md              the contract between the frame and the four editors (ribbon items, ctx, content check)
 ```

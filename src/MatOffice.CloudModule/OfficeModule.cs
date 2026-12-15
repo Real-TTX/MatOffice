@@ -41,6 +41,9 @@ public sealed class OfficeModule : ICloudModule
 
     public IReadOnlyList<string> EditorPages => [OfficeWeb.OpenPath];
 
+    /// <summary>The look of the start page (<c>mo-home-</c>); the editors bring their own in their frame.</summary>
+    public IReadOnlyList<string> Stylesheets => [OfficeWeb.HomeStylesheet];
+
     public void AddServices(IServiceCollection services)
     {
         services.AddOfficeWeb();
@@ -122,6 +125,46 @@ internal sealed class MatCloudOfficeFiles(ICloudFiles files, ICloudAccounts acco
             ? answer with { OpenUrl = await files.OpenUrlAsync(found.Actor, copy.Ref, copy.Name, null, ct) }
             : answer;
     }
+
+    public async Task<IReadOnlyList<OfficeEntry>> ListAsync(IReadOnlyList<string> extensions, string? search, int limit, CancellationToken ct)
+    {
+        if (Person() is not { } actor)
+        {
+            return [];
+        }
+
+        var found = await files.FilesAsync(actor, new CloudFileQuery(extensions, search, limit), ct);
+        var entries = new List<OfficeEntry>(found.Count);
+        foreach (var entry in found)
+        {
+            if (await files.OpenUrlAsync(actor, entry.Ref, entry.Name, null, ct) is { } url)
+            {
+                entries.Add(new OfficeEntry(entry.Name, entry.Size, entry.LastUsed, url, entry.Place));
+            }
+        }
+
+        return entries;
+    }
+
+    public async Task<OfficePlace?> HomeAsync(CancellationToken ct)
+        => Person() is { } actor && await files.HomeAsync(actor, ct) is { } home ? new OfficePlace(home.Name, home.Url) : null;
+
+    public async Task<OfficeSave> CreateAsync(string name, Stream content, CancellationToken ct)
+    {
+        if (Person() is not { } actor || await files.HomeAsync(actor, ct) is not { } home)
+        {
+            return new OfficeSave(OfficeSaveStatus.Missing);
+        }
+
+        var saved = await files.CreateAsync(actor, home.Ref, name, content, OfficeModule.App, ct);
+        var answer = Answer(saved);
+        return saved.Saved is { } made && answer.Status == OfficeSaveStatus.Saved
+            ? answer with { OpenUrl = await files.OpenUrlAsync(actor, made.Ref, made.Name, null, ct) }
+            : answer;
+    }
+
+    /// <summary>The person in the browser (never a device).</summary>
+    private Actor? Person() => accounts.Current is { DeviceId: null } actor ? actor : null;
 
     private static OfficeSave Answer(CloudFileSave save)
         => save.Ok ? new OfficeSave(OfficeSaveStatus.Saved, File(save.Saved!))

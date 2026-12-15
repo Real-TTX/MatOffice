@@ -6,18 +6,124 @@
     Layout = Shell.PageLayout;
     ViewData["Title"] = Text.T("Office.Home.Title");
     ViewData["PageSub"] = Text.T("Office.Home.Sub");
+    var searching = Model.Search is not null;
 }
-@* The start of /Office in a host that hands over its files: what opens where. Only MatUi's classes (the host's sprite has no icons of MatOffice's editors). *@
-<section class="mat-card">
-    <div class="mat-card__body">
-        <p>@Text.T("Office.Home.Lead")</p>
-        <ul>
-            <li><strong>@Text.T("Office.App.Texts")</strong>: .docx</li>
-            <li><strong>@Text.T("Office.App.Tables")</strong>: .xlsx, .csv, .tsv</li>
-            <li><strong>@Text.T("Office.App.Presentations")</strong>: .pptx</li>
-        </ul>
-    </div>
-    <div class="mat-card__foot">
-        <p class="mat-muted">@Text.T("Office.Home.ReadOnly")</p>
-    </div>
-</section>
+@*
+    The start of /Office in a host that hands over its files: "Neu" (blank files and templates, made at the person's place), the office files used last, a search
+    and a filter per app. MatUi's classes and tokens, its own look in css/office-home.css (prefix mo-home-; the host links it, ICloudModule.Stylesheets).
+    The icons are MatUi's (the host's sprite has none of MatOffice's editors); the colours of the apps are classes (no inline styles in the host).
+*@
+<div class="mo-home">
+    @if (Model.Error is not null)
+    {
+        <div class="mat-alert mat-alert--danger" role="alert">
+            <div class="mat-alert__body">@Model.Error</div>
+        </div>
+    }
+
+    @if (Model.Place is { } place)
+    {
+        <section class="mo-home__section" aria-labelledby="mo-home-new">
+            <div class="mo-home__head">
+                <h2 id="mo-home-new" class="mo-home__title">@Text.T("Office.New.Title")</h2>
+                <p class="mo-home__hint">
+                    @Ui.Icon("folder")
+                    <span>@Text.T("Office.New.Where") @if (place.Url is { } placeUrl) { <a href="@placeUrl">@place.Name</a> } else { <strong>@place.Name</strong> }</span>
+                </p>
+            </div>
+            <ul class="mo-home__starters">
+                @foreach (var starter in Model.Starters)
+                {
+                    <li>
+                        <form method="post" asp-page-handler="New" class="mo-home__starter-form">
+                            <input type="hidden" name="kind" value="@starter.App.Filter" />
+                            <input type="hidden" name="template" value="@starter.Template.Id" />
+                            <button type="submit" class="mo-home__starter mo-home--@starter.App.Handler.Slug@(starter.IsBlank ? " mo-home__starter--blank" : string.Empty)">
+                                <span class="mo-home__paper" aria-hidden="true">
+                                    @if (starter.IsBlank)
+                                    {
+                                        @Ui.Icon("plus", "mo-home__paper-icon")
+                                    }
+                                    else
+                                    {
+                                        <span class="mo-home__paper-lines"><span></span><span></span><span></span></span>
+                                        @Ui.Icon(starter.Icon, "mo-home__paper-badge")
+                                    }
+                                </span>
+                                <span class="mo-home__starter-name">@starter.Title</span>
+                                <span class="mo-home__starter-meta">@Ui.Icon(starter.App.Icon, "mo-home__app-icon")<span>@starter.Meta</span></span>
+                            </button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    <section class="mo-home__section" aria-labelledby="mo-home-recent">
+        <div class="mo-home__head">
+            <h2 id="mo-home-recent" class="mo-home__title">@(searching ? Text.T("Office.Recent.Found") : Text.T("Office.Recent.Title"))</h2>
+            @if (Model.Place is { Url: { } allUrl } all)
+            {
+                <a class="mo-home__all" href="@allUrl">@Text.T("Office.Recent.All", all.Name)@Ui.Icon("arrow-right")</a>
+            }
+        </div>
+
+        <div class="mo-home__toolbar">
+            <form method="get" class="mo-home__search" role="search">
+                @if (Model.Filter is { } current)
+                {
+                    <input type="hidden" name="kind" value="@current.Filter" />
+                }
+                <label class="mat-sr-only" for="mo-home-q">@Text.T("Office.Recent.Search")</label>
+                <div class="mat-input-icon">
+                    @Ui.Icon("search")
+                    <input id="mo-home-q" class="mat-input" type="search" name="q" value="@Model.Search" placeholder="@Text.T("Office.Recent.Search")" autocomplete="off" enterkeyhint="search" />
+                </div>
+            </form>
+            <nav class="mat-tabs mat-tabs--pills mo-home__filters" aria-label="@Text.T("Office.Recent.Filter")">
+                <a class="mat-tab@(Model.Filter is null ? " is-active" : string.Empty)" aria-current="@(Model.Filter is null ? "page" : null)" href="@Model.FilterUrl(null)">@Text.T("Office.Recent.Everything")</a>
+                @foreach (var app in MatOffice.Office.OfficeStart.Apps)
+                {
+                    var on = Model.Filter == app;
+                    <a class="mat-tab mo-home--@app.Handler.Slug@(on ? " is-active" : string.Empty)" aria-current="@(on ? "page" : null)" href="@Model.FilterUrl(app)">@Ui.Icon(app.Icon, "mo-home__app-icon")<span>@app.Name</span></a>
+                }
+            </nav>
+        </div>
+
+        @if (Model.Files.Count == 0)
+        {
+            <div class="mat-empty mat-empty--framed mo-home__empty">
+                <span class="mat-empty__icon">@Ui.Icon(searching ? "search" : "clock")</span>
+                <p class="mat-empty__title">@(searching ? Text.T("Office.Recent.NoneFound") : Text.T("Office.Recent.None"))</p>
+                <p>@(searching ? Text.T("Office.Recent.NoneFound.Text") : Model.Place is null ? Text.T("Office.Recent.None.Open") : Text.T("Office.Recent.None.Text"))</p>
+            </div>
+        }
+        else
+        {
+            <ul class="mo-home__files">
+                @foreach (var file in Model.Files)
+                {
+                    <li>
+                        <a class="mo-home__file mo-home--@file.App.Handler.Slug" href="@file.Entry.OpenUrl">
+                            <span class="mo-home__file-icon" aria-hidden="true">@Ui.Icon(file.App.Icon)</span>
+                            <span class="mo-home__file-text">
+                                <span class="mo-home__file-name" title="@file.Entry.Name">@file.Title</span>
+                                <span class="mo-home__file-meta">
+                                    <span>@file.When</span>
+                                    @if (file.Entry.Place is { Length: > 0 } where)
+                                    {
+                                        <span class="mo-home__file-place">@where</span>
+                                    }
+                                </span>
+                            </span>
+                            <span class="mo-home__file-ext">@file.Extension</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+
+        <p class="mo-home__note">@Ui.Icon("info")<span>@Text.T("Office.Home.ReadOnly")</span></p>
+    </section>
+</div>

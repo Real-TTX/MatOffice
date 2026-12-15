@@ -81,6 +81,42 @@ public sealed class OfficeModuleTests
     }
 
     [Fact]
+    public async Task The_start_page_lists_the_persons_files_and_makes_new_ones_at_their_place()
+    {
+        var accounts = new Accounts { Current = Anna };
+        var cloud = new Files();
+        var files = Services(accounts, cloud).GetRequiredService<IOfficeFiles>();
+
+        // the person's files with the address that opens each (a file no handler opens is left out)
+        var listed = await files.ListAsync(["docx", "xlsx"], " Bericht ", 12, default);
+        Assert.Equal((" Bericht ", 12), (cloud.LastQuery!.Search, cloud.LastQuery.Limit));
+        Assert.Equal(["docx", "xlsx"], cloud.LastQuery!.Extensions);
+        Assert.Equal([new OfficeEntry("Bericht.docx", 4, Monday, "/Office/Open?file=c7", "Meine Ablage")], listed);
+
+        // the place and a new file there, with its editor
+        Assert.Equal(new OfficePlace("Meine Ablage", "/Drive/drive"), await files.HomeAsync(default));
+        var made = await files.CreateAsync("Leeres Dokument.docx", new MemoryStream([5]), default);
+        Assert.Equal((OfficeSaveStatus.Saved, "Leeres Dokument.docx", "/Office/Open?file=c9"), (made.Status, made.File!.Name, made.OpenUrl));
+        Assert.Equal(("my", "office"), (cloud.LastCreatedAt, cloud.LastApp));
+
+        // a device or nobody: nothing
+        accounts.Current = Anna with { DeviceId = 3, App = "write" };
+        Assert.Empty(await files.ListAsync(["docx"], null, 12, default));
+        Assert.Null(await files.HomeAsync(default));
+        Assert.Equal(OfficeSaveStatus.Missing, (await files.CreateAsync("x.docx", new MemoryStream(), default)).Status);
+    }
+
+    [Fact]
+    public void The_start_page_shows_the_files_the_handlers_open_and_its_look_comes_with_the_module()
+    {
+        var module = new OfficeModule();
+        Assert.Equal(module.FileHandlers.Select(h => h.Extensions), OfficeStart.Apps.Select(a => a.Extensions));
+        Assert.Equal(module.FileHandlers.Select(h => h.Id), OfficeStart.Apps.Select(a => $"{OfficeModule.App}.{a.Filter}"));
+        Assert.Equal(module.FileHandlers.Select(h => h.NewExtension), OfficeStart.Apps.Select(a => a.Extensions[0]));
+        Assert.Equal(["/_content/MatOffice.Web/css/office-home.css"], ((ICloudModule)module).Stylesheets);
+    }
+
+    [Fact]
     public async Task The_shell_is_MatClouds()
     {
         var accounts = new Accounts { Current = Anna };
@@ -92,11 +128,13 @@ public sealed class OfficeModuleTests
         Assert.Null(await shell.ViewerAsync());
     }
 
-    private static ServiceProvider Services(Accounts accounts)
+    private static readonly DateTimeOffset Monday = new(2026, 12, 14, 9, 0, 0, TimeSpan.Zero);
+
+    private static ServiceProvider Services(Accounts accounts, Files? cloud = null)
     {
         var services = new ServiceCollection();
         services.AddSingleton<ICloudAccounts>(accounts);
-        services.AddSingleton<ICloudFiles>(new Files());
+        services.AddSingleton<ICloudFiles>(cloud ?? new Files());
         services.AddSingleton<IModuleShell>(new Shell());
         services.AddSingleton<Microsoft.AspNetCore.Hosting.IWebHostEnvironment>(new Environment());
         new OfficeModule().AddServices(services);
@@ -120,7 +158,7 @@ public sealed class OfficeModuleTests
         public Task<IReadOnlyList<FileHandler>> CreatorsAsync(CancellationToken ct = default) => throw new NotSupportedException();
 
         public Task<string?> OpenUrlAsync(Actor actor, CloudFileRef file, string fileName, string? handlerId = null, CancellationToken ct = default)
-            => Task.FromResult<string?>("/Office/Open?file=c" + file.Id);
+            => Task.FromResult(fileName.EndsWith(".png", StringComparison.Ordinal) ? null : "/Office/Open?file=c" + file.Id);
 
         public Task<CloudFileSave> SaveAsync(Actor actor, CloudFileRef file, Stream content, string ifMatch, string app, CancellationToken ct = default)
             => Task.FromResult(file != Report || app != "office" ? CloudFileSave.Missing()
@@ -128,7 +166,30 @@ public sealed class OfficeModuleTests
                 : CloudFileSave.Changed(new CloudFileInfo(file, "Bericht.docx", 4, "\"1\"", true, "Meine Dateien", "/Drive?folder=7")));
 
         public Task<CloudFileSave> CreateAsync(Actor actor, CloudFileRef nextTo, string name, Stream content, string app, CancellationToken ct = default)
-            => Task.FromResult(nextTo == Report ? CloudFileSave.Success(new CloudFileInfo(new CloudFileRef("drive", "8"), name, 1, "\"1\"", true, "Meine Dateien", "/Drive?folder=7")) : CloudFileSave.Missing());
+        {
+            LastCreatedAt = nextTo.Id;
+            LastApp = app;
+            return Task.FromResult(nextTo == Report ? CloudFileSave.Success(new CloudFileInfo(new CloudFileRef("drive", "8"), name, 1, "\"1\"", true, "Meine Dateien", "/Drive?folder=7"))
+                : nextTo == Home.Ref ? CloudFileSave.Success(new CloudFileInfo(new CloudFileRef("drive", "9"), name, 1, "\"1\"", true, "Meine Ablage", "/Drive/drive"))
+                : CloudFileSave.Missing());
+        }
+
+        public CloudFileQuery? LastQuery { get; private set; }
+
+        public string? LastCreatedAt { get; private set; }
+
+        public string? LastApp { get; private set; }
+
+        private static readonly CloudFilePlace Home = new(new CloudFileRef("drive", "my"), "Meine Ablage", "/Drive/drive");
+
+        public Task<IReadOnlyList<CloudFileEntry>> FilesAsync(Actor actor, CloudFileQuery query, CancellationToken ct = default)
+        {
+            LastQuery = query;
+            IReadOnlyList<CloudFileEntry> found = [new(Report, "Bericht.docx", 4, Monday.AddDays(-2), Monday, "Meine Ablage"), new(new CloudFileRef("drive", "11"), "Bild.png", 9, Monday)];
+            return Task.FromResult(found);
+        }
+
+        public Task<CloudFilePlace?> HomeAsync(Actor actor, CancellationToken ct = default) => Task.FromResult<CloudFilePlace?>(Home);
     }
 
     private sealed class Accounts : ICloudAccounts

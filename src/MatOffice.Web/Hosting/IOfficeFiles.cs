@@ -46,4 +46,28 @@ public interface IOfficeFiles
 
     /// <summary>A new file next to it (a taken name gets a number), with the address that opens the copy in the same editor.</summary>
     Task<OfficeSave> SaveCopyAsync(string token, string name, Stream content, CancellationToken ct);
+
+    /// <summary>
+    /// The person's files of these extensions (lower case, no dot), opened or changed last first, or those whose name holds <paramref name="search"/>; at most
+    /// <paramref name="limit"/>. The start page of <c>/Office</c>. Empty by default (a host that cannot list).
+    /// </summary>
+    Task<IReadOnlyList<OfficeEntry>> ListAsync(IReadOnlyList<string> extensions, string? search, int limit, CancellationToken ct)
+        => Task.FromResult<IReadOnlyList<OfficeEntry>>([]);
+
+    /// <summary>Where a new file of the person goes ("Meine Ablage"), or null when the host has no such place (then the start page offers no new files).</summary>
+    Task<OfficePlace?> HomeAsync(CancellationToken ct) => Task.FromResult<OfficePlace?>(null);
+
+    /// <summary>A new file at <see cref="HomeAsync"/> (a taken name gets a number), with the address that opens it in its editor.</summary>
+    Task<OfficeSave> CreateAsync(string name, Stream content, CancellationToken ct) => Task.FromResult(new OfficeSave(OfficeSaveStatus.Missing));
 }
+
+/// <summary>A file of the start page (<see cref="IOfficeFiles.ListAsync"/>).</summary>
+/// <param name="Name">Its name with the extension.</param>
+/// <param name="Size">Its size in bytes.</param>
+/// <param name="LastUsed">When the person opened or changed it last.</param>
+/// <param name="OpenUrl">The address that opens it in its editor.</param>
+/// <param name="Place">Where it is, for people ("Meine Ablage › Berichte"), or null.</param>
+public sealed record OfficeEntry(string Name, long Size, DateTimeOffset LastUsed, string OpenUrl, string? Place = null);
+
+/// <summary>Where new files go (<see cref="IOfficeFiles.HomeAsync"/>): its name for people and its page in the browser, or null.</summary>
+public sealed record OfficePlace(string Name, string? Url = null);
