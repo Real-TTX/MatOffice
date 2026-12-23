@@ -52,6 +52,36 @@ public sealed class OfficeFilesTests
     }
 
     [Fact]
+    public async Task An_Access_file_is_saved_into_itself_and_never_over_another_version()
+    {
+        // "Neue Datenbank" of the Drive: an empty file becomes a real Access file at once and knows its parts
+        var files = new FakeFiles().With("db", "Kasse.accdb", [], writable: true);
+        var opened = await OfficeFiles.OpenAsync(files, "db");
+        Assert.True(opened.Ok, opened.Error);
+        Assert.True(opened.Value!.CanEdit);
+        Assert.True(ThixData.Core.Formats.AccessFiles.IsAccess(files.Bytes("db")));
+        var content = (JsonObject)JsonNode.Parse(opened.Value.Content)!;
+        Assert.NotNull(content["source"]);
+        var first = opened.Value.File.Version;
+
+        content["tables"]!.AsArray().Add(JsonNode.Parse("""{ "id": "t1", "name": "Belege", "fields": [{ "id": "f1", "name": "Text", "type": "text" }], "rows": [{ "id": 1, "v": { "f1": "eins" } }] }"""));
+        var saved = await OfficeFiles.SaveAsync(files, "db", first, content.ToJsonString(), overwrite: false);
+        Assert.Equal(OfficeSaveStatus.Saved, saved.Status);
+        Assert.NotNull(saved.Source);
+        Assert.NotEqual(first, saved.File!.Version);
+
+        // the old version again: a conflict, no overwriting, a copy
+        Assert.Equal(OfficeSaveStatus.Changed, (await OfficeFiles.SaveAsync(files, "db", first, content.ToJsonString(), overwrite: false)).Status);
+        Assert.Equal(OfficeSaveStatus.Failed, (await OfficeFiles.SaveAsync(files, "db", first, content.ToJsonString(), overwrite: true)).Status);
+        var copy = await OfficeFiles.CopyAsync(files, "db", content.ToJsonString());
+        Assert.Equal("Kasse (Kopie).accdb", copy.File!.Name);
+
+        // nothing but the view changed: no new version
+        content["source"] = JsonNode.Parse(saved.Source.ToJsonString());
+        Assert.Equal(saved.File.Version, (await OfficeFiles.SaveAsync(files, "db", saved.File.Version, content.ToJsonString(), overwrite: false)).File!.Version);
+    }
+
+    [Fact]
     public async Task An_empty_file_opens_blank_and_a_file_downloads_in_another_format()
     {
         var files = new FakeFiles().With("leer", "Neu.docx", []).With("t2", "Zahlen.xlsx", Blank("Zahlen.xlsx"));

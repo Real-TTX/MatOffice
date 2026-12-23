@@ -1,4 +1,5 @@
 {
+  "Office.App.Databases": { "en": "Databases", "de": "Datenbanken" },
   "Office.Files.NoOverwrite": { "en": "An Access file that was changed meanwhile cannot be overwritten. Save your state as a copy.", "de": "Eine Access-Datei, die inzwischen geändert wurde, lässt sich nicht überschreiben. Speichere deinen Stand als Kopie." },
   "Office.Lossy.Access97": { "en": "the format of Access 97", "de": "das Format von Access 97" },
   "Office.Files.Unknown": { "en": "MatOffice cannot open files of the type '{0}'.", "de": "MatOffice kann Dateien vom Typ „{0}“ nicht öffnen." },
@@ -19,7 +20,7 @@
   "Office.Lossy.Tracked": { "en": "tracked changes", "de": "nachverfolgte Änderungen" },
   "Office.Home.Title": { "en": "Office", "de": "Office" },
   "Office.Home.Sub": { "en": "Write, calculate and present – right in your files", "de": "Schreiben, rechnen und präsentieren – direkt in deinen Dateien" },
-  "Office.Home.ReadOnly": { "en": "Word, Excel and PowerPoint files open here with a click in your files. Changes are saved into the file by themselves; a file somebody changed meanwhile is never overwritten.", "de": "Word-, Excel- und PowerPoint-Dateien öffnen sich mit einem Klick in deinen Dateien hier. Änderungen landen von selbst in der Datei; eine Datei, die jemand anderes inzwischen geändert hat, wird nie überschrieben." },
+  "Office.Home.ReadOnly": { "en": "Word, Excel, PowerPoint and Access files open here with a click in your files. Changes are saved into the file by themselves; a file somebody changed meanwhile is never overwritten.", "de": "Word-, Excel-, PowerPoint- und Access-Dateien öffnen sich mit einem Klick in deinen Dateien hier. Änderungen landen von selbst in der Datei; eine Datei, die jemand anderes inzwischen geändert hat, wird nie überschrieben." },
   "Office.New.Title": { "en": "Start something new", "de": "Neu beginnen" },
   "Office.New.Where": { "en": "New files go to", "de": "Neue Dateien landen in" },
   "Office.New.Failed": { "en": "The file could not be made. Please try again.", "de": "Die Datei ließ sich nicht anlegen. Versuch es bitte noch einmal." },

@@ -24,9 +24,9 @@ public sealed partial class OfficeStartTests
     public void The_row_New_has_the_blank_file_of_each_app_first_then_a_template_of_each()
     {
         var starters = OfficeStart.Starters();
-        Assert.Equal(["docs", "sheets", "slides"], starters.Take(3).Select(s => s.App.Handler.Slug));
-        Assert.All(starters.Take(3), s => Assert.True(s.IsBlank));
-        Assert.All(starters.Skip(3), s => Assert.False(s.IsBlank));
+        Assert.Equal(["docs", "sheets", "slides", "base"], starters.Take(4).Select(s => s.App.Handler.Slug));
+        Assert.All(starters.Take(4), s => Assert.True(s.IsBlank));
+        Assert.All(starters.Skip(4), s => Assert.False(s.IsBlank));
         Assert.Equal(OfficeStart.Apps.Count * (1 + OfficeStart.TemplatesPerApp), starters.Count);
         Assert.Equal(starters.Count, starters.Select(s => (s.App.Filter, s.Template.Id)).Distinct().Count());
 
@@ -35,11 +35,13 @@ public sealed partial class OfficeStartTests
             Assert.Equal(("Leeres Dokument", "Texte", "plus"), (starters[0].Title, starters[0].Meta, starters[0].Icon));
             Assert.Equal("Leere Tabelle", starters[1].Title);
             Assert.Equal("Tabellen", OfficeStart.AppOf("TABLE")!.Name);
+            Assert.Equal(("Leere Datenbank", "Datenbanken"), (starters[3].Title, starters[3].App.Name));
         }
 
         Assert.Null(OfficeStart.AppOf("base"));
         Assert.Null(OfficeStart.AppOf(null));
         Assert.Equal(DocumentKind.Sheets, OfficeStart.AppForFile("Liste.CSV")!.Kind);
+        Assert.Equal(DocumentKind.Base, OfficeStart.AppForFile("Kasse.accdb")!.Kind);
         Assert.Null(OfficeStart.AppForFile("Bild.png"));
     }
 
@@ -105,7 +107,7 @@ public sealed partial class OfficeStartTests
     {
         var files = new StartFiles();
         var all = await OfficeStart.RecentAsync(files, null, "  Bericht ", Now);
-        Assert.Equal(["docx", "xlsx", "csv", "tsv", "pptx"], files.LastExtensions);
+        Assert.Equal(["docx", "xlsx", "csv", "tsv", "pptx", "accdb", "mdb"], files.LastExtensions);
         Assert.Equal("Bericht", files.LastSearch);
         Assert.Equal(OfficeStart.RecentLimit, files.LastLimit);
         Assert.Equal(["Bericht", "Zahlen", "Vortrag"], all.Select(f => f.Title));

@@ -25,7 +25,7 @@ public sealed record OfficeApp(DocumentKind Kind, string Filter, IReadOnlyList<s
     };
 
     /// <summary>The name of the app for people: Texte, Tabellen, Präsentationen.</summary>
-    public string Name => Text.T("Kinds." + Kind);
+    public string Name => Text.T(Kind == DocumentKind.Base ? "Office.App.Databases" : "Kinds." + Kind);
 }
 
 /// <summary>A card of the row "Neu": a blank file or a template of one app.</summary>

@@ -18,7 +18,7 @@ public sealed class OfficeModuleTests
         Assert.Equal("office", module.AppId);
         Assert.Equal("/Office", module.Home);
         Assert.Equal(["/Office/Open"], module.EditorPages);
-        Assert.Equal(["office.text", "office.table", "office.presentation"], module.FileHandlers.Select(h => h.Id));
+        Assert.Equal(["office.text", "office.table", "office.presentation", "office.database"], module.FileHandlers.Select(h => h.Id));
         Assert.All(module.FileHandlers, h =>
         {
             Assert.StartsWith(module.AppId + ".", h.Id, StringComparison.Ordinal);

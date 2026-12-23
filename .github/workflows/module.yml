@@ -3,7 +3,7 @@ name: module
 # MatOffice as MatCloud's module office (MatDesign docs/PRODUCT-MODULES.md, MatCloud docs/OFFICE-IN-MATCLOUD.md): the product library MatOffice.Web (the editors,
 # the formats, the texts) and the adapter MatOffice.CloudModule, ONE version (src/MatOffice.Module.props). Every run tests both on Linux; a push to dev or main
 # publishes a version that is not published yet to GitHub Packages (nuget.pkg.github.com/Real-TTX) and tags its commit MatOffice.Module/v<version>. The adapter
-# compiles against MatCloud's module SDK MatCloud.Modules from the same feed (MatCloudModulesVersion; nuget.config, NUGET_AUTH_TOKEN = GITHUB_TOKEN).
+# compiles against MatCloud's module SDK MatCloud.Modules from the same feed (MatCloudModulesVersion; nuget.config, NUGET_AUTH_TOKEN = GITHUB_TOKEN), MatOffice.Web against ThixData's engine (ThixDataEngineVersion).
 # A change of either project without a new version in src/MatOffice.Module.props fails the run: a published version never changes. build.yml builds the app.
 
 on:
@@ -16,6 +16,7 @@ on:
       - 'tests/MatOffice.CloudModule.Tests/**'
       - 'tests/MatOffice.Tests/OfficeFilesTests.cs'
       - 'tests/MatOffice.Tests/OfficeStartTests.cs'
+      - 'tests/MatOffice.Tests/BaseAccessTests.cs'
       - 'Directory.Build.props'
       - 'nuget.config'
       - 'global.json'
@@ -29,6 +30,7 @@ on:
       - 'tests/MatOffice.CloudModule.Tests/**'
       - 'tests/MatOffice.Tests/OfficeFilesTests.cs'
       - 'tests/MatOffice.Tests/OfficeStartTests.cs'
+      - 'tests/MatOffice.Tests/BaseAccessTests.cs'
       - 'Directory.Build.props'
       - 'nuget.config'
       - 'global.json'
@@ -58,7 +60,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Test the product (the files a host hands over)
-        run: dotnet test tests/MatOffice.Tests -c Release --filter "FullyQualifiedName~OfficeFilesTests|FullyQualifiedName~OfficeStartTests|FullyQualifiedName~TextCatalogTests|FullyQualifiedName~KindsTests" --logger GitHubActions
+        run: dotnet test tests/MatOffice.Tests -c Release --filter "FullyQualifiedName~OfficeFilesTests|FullyQualifiedName~OfficeStartTests|FullyQualifiedName~TextCatalogTests|FullyQualifiedName~KindsTests|FullyQualifiedName~BaseAccessTests" --logger GitHubActions
 
       - name: Test the adapter
         run: dotnet test tests/MatOffice.CloudModule.Tests -c Release --logger GitHubActions
