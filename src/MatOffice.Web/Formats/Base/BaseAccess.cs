@@ -43,7 +43,33 @@ public static class BaseAccess
         return Snapshot.Of(session, null).Content.ToJsonString();
     });
 
-    /// <summary>A new file with what the content holds of tables, relationships and queries (like the Excel export: without forms, reports and lookups).</summary>
+    /// <summary>
+    /// The file as another one, with the changes of the content when there is one. In the same format it keeps everything; in the other one (and for Access 97)
+    /// the tables with all their values, the relationships and the queries go into a new file, which then lacks forms, reports and macros (not complete).
+    /// </summary>
+    public static (byte[] File, bool Complete) SaveAs(byte[] original, string? content, string extension) => Guarded(() =>
+    {
+        var format = extension == ".mdb" ? DatabaseFormat.Mdb : DatabaseFormat.Accdb;
+        using var session = Open(original);
+        var same = session.Format == format;
+        if (content is null && same)
+        {
+            return (original, true);
+        }
+
+        if (content is not null)
+        {
+            var root = Kinds.ParseObject(content);
+            new Change(session, root, BaseSource.Parse(root["source"]) ?? throw new FormatException(Text.T("Base.Access.NoSource"))).Apply();
+        }
+
+        return (AccessFiles.Write(session, same ? original : null, format), same || session.Schema.Objects.Count == 0);
+    });
+
+    /// <summary>
+    /// A new file with what the content holds of tables, relationships and queries (like the Excel export: without forms, reports and lookups). Where the content
+    /// only says that a value is there (a picture, an attachment), the field stays empty.
+    /// </summary>
     public static byte[] Export(string content, string extension) => Guarded(() =>
     {
         var format = extension == ".mdb" ? DatabaseFormat.Mdb : DatabaseFormat.Accdb;
@@ -54,6 +80,21 @@ public static class BaseAccess
         foreach (var field in root["tables"]!.AsArray().SelectMany(t => t!["fields"]!.AsArray()))
         {
             field!["lookup"] = null;
+        }
+
+        string[] stands = [Text.T("Base.Access.Object"), Text.T("Base.Access.Attachment")];
+        foreach (var table in root["tables"]!.AsArray())
+        {
+            foreach (var id in table!["fields"]!.AsArray().Where(f => f!["locked"]?.GetValue<bool>() == true).Select(f => (string)f!["id"]!).ToList())
+            {
+                foreach (var values in table["rows"]!.AsArray().Select(r => r!["v"]!.AsObject()))
+                {
+                    if (values[id] is JsonValue value && value.TryGetValue<string>(out var text) && stands.Contains(text))
+                    {
+                        values.Remove(id);
+                    }
+                }
+            }
         }
 
         new Change(session, root, new BaseSource()).Apply();

@@ -75,6 +75,10 @@ src/MatOffice.Web            THE product side as a Razor class library (MatDesig
                              MatOffice.Web (with MatOffice.CloudModule). Knows nothing of a host: IOfficeShell (who looks, layout, language), IOfficeFiles (a host's files).
   Formats/                   IKindHandler + Kinds (registry by kind/slug/extension, NativeFile = .matdoc/.matsheet/.matslides/.matbase JSON) and one folder per app
                              (Docs/, Sheets/, Slides/, Base/): Normalize (the server never trusts the browser), templates, Import/Export (docx, xlsx, csv, pptx …)
+                             Base/BaseAccess + BaseSource: Access files (.accdb, .mdb) through ThixData's engine (package ThixData.Core, ThixDataEngineVersion in Directory.Build.props).
+                             A save CHANGES the file (FileFormat.IntoFile, IKindHandler.WriteInto): the file is read again, compared with the content through its "source" (which table, field,
+                             query and row is which), only the differences are written and the result is read back; forms, reports and macros stay. Fields Base cannot show exactly are
+                             "locked". Never write an Access file of a person anew (Kinds.Write is for new files), never over another version. Details: docs/EDITORS.md, "Access files"
   Localization/, Resources/  the text catalog (en + de), one file per area; Js*.json = texts of the scripts (key Js.*); Resources/Templates
   Services/                  Ui (icons, logo, bytes), Assets (sprites from /_content/MatOffice.Web/img, per editor icons-<slug>.svg), Outcome
   Hosting/                   IOfficeShell (+ OfficeViewer), IOfficeFiles (+ OfficeFile with its Version = the host's ETag, OfficeSave: find, read, save with If-Match, a copy; since module 1.2
@@ -84,8 +88,8 @@ src/MatOffice.Web            THE product side as a Razor class library (MatDesig
                              the editors cannot write back – charts, SmartArt, embedded objects, video/audio, macros, pivot tables, links, tracked changes: such a file
                              opens to read with "Als Kopie bearbeiten"), OfficeWeb (AddOfficeWeb, MapOfficeFileRoutes: /live/office/files/{token} GET, PUT (save), POST /copy,
                              /revision, /export, /close; changes need the page's anti-forgery token) – phase 3 of MatCloud docs/OFFICE-IN-MATCLOUD.md; OfficeStart (the start page
-                             of /Office: Apps = Texte/Tabellen/Präsentationen with the extensions of the file handlers and the filter ?kind=text|table|presentation, Starters = the blank file
-                             of each and one template of each, CreateAsync = a real docx/xlsx/pptx from the template at the person's place, RecentAsync, When = "vor 5 Minuten")
+                             of /Office: Apps = Texte/Tabellen/Präsentationen/Datenbanken with the extensions of the file handlers and the filter ?kind=text|table|presentation|database, Starters = the blank file
+                             of each and one template of each, CreateAsync = a real docx/xlsx/pptx/accdb from the template at the person's place, RecentAsync, When = "vor 5 Minuten")
   Pages/                     Shared/_LayoutEditor (the frame of the editors; the host's optional partials _EditorHostHead/_EditorHostEnd), Shared/_OfficeMenu (MatCloud's menu),
                              EditorPage, OfficeHost/Index (/Office: "Neu beginnen" (a form per card, POST ?handler=New, then the editor), "Zuletzt verwendet" with a search ?q= and the filter per app; its look
                              wwwroot/css/office-home.css, prefix mo-home-, linked by the host: ICloudModule.Stylesheets), OfficeHost/Open (/Office/Open?file=: 404 without IOfficeFiles; the folder is not Pages/Office: page paths are one namespace in a host, MatDrive.Web has Pages/Office)
@@ -94,8 +98,8 @@ src/MatOffice.Web            THE product side as a Razor class library (MatDesig
                              conflicts, offline queue, polling), util.js (t, el, icon, request, dialog, History …) – contract in docs/EDITORS.md
   wwwroot/js/<app>/          the editors (app.js = entry): docs, sheets, slides, base
   wwwroot/css/               editor.css (the frame), <app>.css (the work area of each editor)
-src/MatOffice.CloudModule    the adapter of the MatCloud module office (layer 4): OfficeModule (ICloudModule: app office, /Office, FileHandlers Texte/Tabellen/Präsentationen
-                             (docx | xlsx, csv, tsv | pptx, rank 10, View | Edit | Create: Neues Dokument / Neue Tabelle / Neue Präsentation), EditorPages /Office/Open),
+src/MatOffice.CloudModule    the adapter of the MatCloud module office (layer 4): OfficeModule (ICloudModule: app office, /Office, FileHandlers Texte/Tabellen/Präsentationen/Datenbanken
+                             (docx | xlsx, csv, tsv | pptx | accdb, mdb, rank 10, View | Edit | Create: Neues Dokument / Neue Tabelle / Neue Präsentation / Neue Datenbank), EditorPages /Office/Open),
                              MatCloudOfficeShell, MatCloudOfficeFiles (ICloudFiles.Resolve/Info/OpenRead/Save/Create/OpenUrl for the person in the browser; overwrite = a save
                              against the version as it is now; ListAsync/HomeAsync/CreateAsync over ICloudFiles.FilesAsync/HomeAsync of MatCloud.Modules 1.6). References only MatCloud.Modules (PrivateAssets="all") and MatOffice.Web.
 src/MatOffice.Module.props   MatOfficeModuleVersion (both packages) and MatCloudModulesVersion; .github/workflows/module.yml publishes them (tag MatOffice.Module/v<x>)

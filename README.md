@@ -22,7 +22,7 @@ Self-hosted, one container plus PostgreSQL.
 | **Docs** | Word | `.docx`, HTML, Markdown, text, the own `.matdoc` |
 | **Sheets** | Excel | `.xlsx`, `.csv`, `.tsv`, the own `.matsheet` |
 | **Slides** | PowerPoint | `.pptx`, the own `.matslides`; PDF by printing |
-| **Base** | Access | the own `.matbase`; tables from and to Excel and CSV |
+| **Base** | Access | the own `.matbase`; Access files (`.accdb`, `.mdb`); tables from and to Excel and CSV |
 
 All four share one frame: the title bar in the colour of the app, the ribbon with its tabs, **File** (info, new, open, save a copy, download as, print,
 share, version history), autosave with conflict handling, a version history, sharing with people and through a link, the trash, offline use.

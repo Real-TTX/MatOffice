@@ -30,6 +30,9 @@ public sealed record OfficeSave(OfficeSaveStatus Status, OfficeFile? File = null
 {
     /// <summary>A file saved into itself (Access): which part of the file is which part of the content now; the editor passes it back with the next save.</summary>
     public System.Text.Json.Nodes.JsonObject? Source { get; init; }
+
+    /// <summary>What the person should know about the saved file (a copy that could not take everything), in words.</summary>
+    public string? Notice { get; init; }
 }
 
 /// <summary>

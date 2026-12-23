@@ -1,4 +1,5 @@
 {
+  "Office.Files.CopyLess": { "en": "Forms, reports, macros and embedded objects are missing in the copy. They are still in the original file.", "de": "In der Kopie fehlen Formulare, Berichte, Makros und eingebettete Objekte. Sie stehen weiter in der ursprünglichen Datei." },
   "Office.App.Databases": { "en": "Databases", "de": "Datenbanken" },
   "Office.Files.NoOverwrite": { "en": "An Access file that was changed meanwhile cannot be overwritten. Save your state as a copy.", "de": "Eine Access-Datei, die inzwischen geändert wurde, lässt sich nicht überschreiben. Speichere deinen Stand als Kopie." },
   "Office.Lossy.Access97": { "en": "the format of Access 97", "de": "das Format von Access 97" },

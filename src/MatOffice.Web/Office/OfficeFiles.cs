@@ -34,6 +34,8 @@ public static class OfficeFiles
     public static (IKindHandler Handler, FileFormat Format)? KindOf(string fileName) => Kinds.ForExtension(Path.GetExtension(fileName));
 
     /// <summary>Whether an editor of the kind writes files of the format (the one it was opened in).</summary>
+    public static bool IsIntoFile(string fileName) => KindOf(fileName) is { Format.IntoFile: true };
+
     public static bool CanWriteFormat(DocumentKind kind, string format) => Kinds.ExportFormats(Kinds.Of(kind)).Any(f => f.Extension == format);
 
     /// <summary>
@@ -210,6 +212,11 @@ public static class OfficeFiles
     /// </summary>
     public static async Task<OfficeSave> CopyAsync(IOfficeFiles files, string token, string? content, CancellationToken ct = default)
     {
+        if (await files.FindAsync(token, ct) is { } source && KindOf(source.Name) is { } from && Kinds.IsIntoFile(from.Handler, Path.GetExtension(source.Name)))
+        {
+            return await CopyOfFileAsync(files, token, source, from.Handler, content, ct);
+        }
+
         if (content is null)
         {
             var opened = await OpenAsync(files, token, ct);
@@ -261,7 +268,19 @@ public static class OfficeFiles
 
         try
         {
-            var bytes = Kinds.Write(handler, data.Content, ext, data.Name);
+            byte[] bytes;
+            if (Kinds.IsIntoFile(handler, data.Format) && await BytesAsync(files, token, ct) is { } original)
+            {
+                // from the file itself: an Access file as it is, another format without the marks of the file
+                bytes = Kinds.IsIntoFile(handler, ext)
+                    ? handler.SaveAs(original, null, ext).File
+                    : Kinds.Write(handler, Kinds.Read(handler, new MemoryStream(original), data.Format).Json ?? data.Content, ext, data.Name);
+            }
+            else
+            {
+                bytes = Kinds.Write(handler, data.Content, ext, data.Name);
+            }
+
             return Outcome<OfficeDownload>.Success(new OfficeDownload(bytes, SafeFileName(data.Name) + ext, Kinds.MimeOf(handler, ext)));
         }
         catch (Services.Formats.FormatException ex)
@@ -278,7 +297,8 @@ public static class OfficeFiles
     {
         var handler = Kinds.Of(data.Kind);
         var formats = new JsonArray();
-        foreach (var f in Kinds.ExportFormats(handler))
+        // an Access file is downloaded as it is; as the other Access format it would lose its forms without a word
+        foreach (var f in Kinds.ExportFormats(handler).Where(f => !f.IntoFile || !Kinds.IsIntoFile(handler, data.Format) || f.Extension == Kinds.NormalizeExtension(data.Format)))
         {
             formats.Add(new JsonObject { ["ext"] = f.Extension, ["label"] = f.Label, ["mime"] = f.MimeType });
         }
@@ -323,6 +343,71 @@ public static class OfficeFiles
     }
 
     /// <summary>The content checked and written in the format, or null when it is not a content of the kind or cannot be written.</summary>
+    /// <summary>
+    /// A copy of a file that holds more than the editor shows (an Access file): made from the file itself, so nothing is missing. When the content belongs to
+    /// another version of it (a conflict), the copy is a new file with what the editor has, and the answer says what it lacks.
+    /// </summary>
+    private static async Task<OfficeSave> CopyOfFileAsync(IOfficeFiles files, string token, OfficeFile file, IKindHandler handler, string? content, CancellationToken ct)
+    {
+        if (await BytesAsync(files, token, ct) is not { } original)
+        {
+            return new OfficeSave(OfficeSaveStatus.Missing);
+        }
+
+        var ext = Kinds.NormalizeExtension(Path.GetExtension(file.Name));
+        var name = Text.T("Office.Files.CopyName", Path.GetFileNameWithoutExtension(file.Name));
+        if (content is not null)
+        {
+            var check = handler.Normalize(content);
+            if (!check.Ok)
+            {
+                return new OfficeSave(OfficeSaveStatus.Failed, Error: check.Error);
+            }
+
+            content = check.Json!;
+        }
+
+        byte[] bytes;
+        bool complete;
+        try
+        {
+            (bytes, complete) = handler.SaveAs(original, content, ext);
+        }
+        catch (Services.Formats.FormatException ex)
+        {
+            if (content is null)
+            {
+                return new OfficeSave(OfficeSaveStatus.Failed, Error: ex.Message);
+            }
+
+            try
+            {
+                (bytes, complete) = (Kinds.Write(handler, content, ext, name), false);
+            }
+            catch (Services.Formats.FormatException again)
+            {
+                return new OfficeSave(OfficeSaveStatus.Failed, Error: again.Message);
+            }
+        }
+
+        using var stream = new MemoryStream(bytes);
+        var saved = await files.SaveCopyAsync(token, SafeFileName(name) + ext, stream, ct);
+        return complete || saved.Status != OfficeSaveStatus.Saved ? saved : saved with { Notice = Text.T("Office.Files.CopyLess") };
+    }
+
+    private static async Task<byte[]?> BytesAsync(IOfficeFiles files, string token, CancellationToken ct)
+    {
+        await using var stream = await files.OpenReadAsync(token, ct);
+        if (stream is null)
+        {
+            return null;
+        }
+
+        using var buffer = new MemoryStream();
+        await stream.CopyToAsync(buffer, ct);
+        return buffer.ToArray();
+    }
+
     private static byte[]? Write(IKindHandler handler, string content, string extension, string name)
     {
         var check = handler.Normalize(content);

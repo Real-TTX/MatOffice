@@ -76,6 +76,14 @@ public sealed class OfficeFilesTests
         var copy = await OfficeFiles.CopyAsync(files, "db", content.ToJsonString());
         Assert.Equal("Kasse (Kopie).accdb", copy.File!.Name);
 
+        // a copy in a conflict that is a new file says so; one made from the file itself, and a download, keep everything
+        Assert.NotNull(copy.Notice);
+        var whole = await OfficeFiles.CopyAsync(files, "db", null);
+        Assert.Null(whole.Notice);
+        Assert.Equal(files.Bytes("db"), files.Bytes("copy2"));
+        Assert.Equal(files.Bytes("db"), (await OfficeFiles.ExportAsync(files, "db", "accdb")).Value!.Bytes);
+        Assert.DoesNotContain("\"source\"", System.Text.Encoding.UTF8.GetString((await OfficeFiles.ExportAsync(files, "db", "matbase")).Value!.Bytes), StringComparison.Ordinal);
+
         // nothing but the view changed: no new version
         content["source"] = JsonNode.Parse(saved.Source.ToJsonString());
         Assert.Equal(saved.File.Version, (await OfficeFiles.SaveAsync(files, "db", saved.File.Version, content.ToJsonString(), overwrite: false)).File!.Version);

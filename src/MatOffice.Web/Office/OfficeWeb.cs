@@ -64,7 +64,7 @@ public static class OfficeWeb
             return saved.Status switch
             {
                 OfficeSaveStatus.Saved => Results.Json(new { revision = 1, version = saved.File?.Version, savedAt = DateTime.UtcNow, source = saved.Source }),
-                OfficeSaveStatus.Changed => Results.Json(new { revision = 1, error = saved.Error, hostChanged = true, canCopy = true, canOverwrite = saved.File?.CanWrite == true },
+                OfficeSaveStatus.Changed => Results.Json(new { revision = 1, error = saved.Error, hostChanged = true, canCopy = true, canOverwrite = saved.File is { CanWrite: true } changed && !OfficeFiles.IsIntoFile(changed.Name) },
                     statusCode: StatusCodes.Status412PreconditionFailed),
                 OfficeSaveStatus.Failed => Results.Json(new { error = saved.Error }, statusCode: StatusCodes.Status422UnprocessableEntity),
                 _ => Results.Json(new { error = Text.T("Office.Files.Gone") }, statusCode: StatusCodes.Status404NotFound),
@@ -77,7 +77,7 @@ public static class OfficeWeb
             var content = body is null || body.Content.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null ? null : body.Content.GetRawText();
             var copy = await OfficeFiles.CopyAsync(files, token, content, http.RequestAborted);
             return copy.Status == OfficeSaveStatus.Saved && copy.OpenUrl is { } url
-                ? Results.Json(new { openUrl = url, name = copy.File?.Name })
+                ? Results.Json(new { openUrl = url, name = copy.File?.Name, notice = copy.Notice })
                 : copy.Status == OfficeSaveStatus.Missing ? Results.Json(new { error = Text.T("Office.Files.Gone") }, statusCode: StatusCodes.Status404NotFound)
                 : Results.Json(new { error = copy.Error ?? Text.T("Office.Files.Invalid") }, statusCode: StatusCodes.Status422UnprocessableEntity);
         }).AddEndpointFilter(Antiforgery);

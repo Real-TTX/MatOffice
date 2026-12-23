@@ -633,7 +633,8 @@ class App {
       id: 'create', label: t('Base.Tab.Create'), groups: [
         { label: t('Base.Group.Tables'), items: [big(t('Base.Create.Table'), 'base-table', () => wizards.newTable(this)), big(t('Base.Create.TableDesign'), 'base-table-design', () => wizards.newTableDesign(this))] },
         { label: t('Base.Group.Queries'), items: [big(t('Base.Create.QueryWizard'), 'base-query-wizard', () => wizards.queryWizard(this)), big(t('Base.Create.QueryDesign'), 'base-query-design', () => wizards.newQueryDesign(this))] },
-        { label: t('Base.Group.Forms'), items: [
+        // an Access file keeps its forms and reports, but takes none from here
+        ...(this.inFile ? [] : [{ label: t('Base.Group.Forms'), items: [
           big(t('Base.Create.Form'), 'base-form', () => wizards.quickForm(this, 'single'), { disabled: () => !this.currentObject(['tables', 'queries']) }),
           big(t('Base.Create.FormDesign'), 'base-form-design', () => wizards.blankForm(this, 'design')),
           { type: 'stack', rows: [
@@ -653,7 +654,7 @@ class App {
             [small(t('Base.Create.BlankReport'), 'base-blank-report', () => wizards.blankReport(this))],
             [small(t('Base.Create.ReportWizard'), 'base-wizard', () => wizards.reportWizard(this))],
           ] },
-        ] },
+        ] }]),
       ],
     };
     const ext = {

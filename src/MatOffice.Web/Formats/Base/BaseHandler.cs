@@ -119,6 +119,8 @@ public sealed class BaseHandler : IKindHandler
 
     public (byte[] File, JsonObject Source)? WriteInto(byte[] original, string content, string extension) => BaseAccess.WriteInto(original, content);
 
+    public (byte[] File, bool Complete) SaveAs(byte[] original, string? content, string extension) => BaseAccess.SaveAs(original, content, Kinds.NormalizeExtension(extension));
+
     /// <summary>A database of its own (an import, a copy in MatOffice's library): it belongs to no file, so nothing in it is locked.</summary>
     private static string WithoutSource(string content)
     {

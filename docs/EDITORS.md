@@ -300,6 +300,20 @@ removes markup. Records are saved one by one (like Access); design changes can b
 table (the first row gives the field names, the types are guessed), `write` every table a sheet; to export one table or one query result the editor sends a
 content with only that table. The tabs that are open are kept per device (`localStorage`, `mo.base.tabs.<api>`), not in the content.
 
+#### Access files (`.accdb`, `.mdb`)
+
+`BaseAccess` reads and writes them with ThixData's engine (package `ThixData.Core` from ThixOffice). An Access file holds more than Base shows (forms, reports, macros,
+hidden tables), so a host's file is never written anew: a save reads the version the editor started from, compares it with the content, writes only what differs
+and reads the result back; when that is not what the editor has, the file stays as it was. Nothing changed: nothing is written.
+
+- `source` in the content says which part of the file is which part of the content: `{ kept, tables: { t1: { name, fields: { f1: "ID" }, rows: [[1, 40], [42, 50]] } },
+  queries: { q1: "Name" } }` (`BaseSource`; the ids of the rows as ranges, in the order of the file; `kept` = the objects Base does not show). Each save answers the new
+  one (`fileSaved(source)`); an import into MatOffice's own library has none.
+- Fields whose values Base cannot show unchanged are `locked`: rich text, GUIDs, OLE objects, attachments, large numbers beyond 2^53. They can be read, not changed.
+- Forms, reports and lookups cannot be saved into such a file and are not offered (`app.inFile`).
+- Another version of the file cannot be overwritten (its rows are others): reload it or save a copy.
+- Access 97 opens to read; files up to 60 MB. SQLite files are not opened yet.
+
 ## Sheets content
 
 The content of a spreadsheet (`Services/Formats/Sheets/SheetsHandler.cs` checks it, `wwwroot/js/sheets/model.js` reads and writes it). Everything that is

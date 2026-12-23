@@ -180,6 +180,7 @@ export class EditorSession extends EventTarget {
       const answer = await request('POST', this.api + '/copy', content === undefined ? {} : { content });
       this.dirty = false;
       this.clearPending();
+      if (answer.notice) await dialog({ title: t('Editor.CopySaved'), icon: 'info', body: el('p', { text: answer.notice }) });
       location.assign(answer.openUrl);
     } catch (e) {
       this.dirty = content !== undefined;

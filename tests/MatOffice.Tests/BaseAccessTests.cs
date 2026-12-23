@@ -240,6 +240,31 @@ public sealed class BaseAccessTests
         Refused(file, stranger);
     }
 
+    [Fact]
+    public void A_copy_keeps_every_value_and_a_new_file_never_holds_the_stand_in_of_a_picture()
+    {
+        var file = Sample();
+        var content = Open(file);
+        Set(Table(content, "Kunden"), 1, "Firma", "In der Kopie");
+        var json = Handler.Normalize(content.ToJsonString()).Json!;
+        foreach (var (extension, expected) in new[] { (".accdb", new byte[] { 1, 2, 1 }), (string.Empty, null) })
+        {
+            var copy = extension.Length > 0 ? Handler.SaveAs(file, json, extension).File : Kinds.Write(Handler, json, ".accdb", "Kopie");
+            var (session, _) = AccessFiles.Read(copy);
+            using (session)
+            {
+                var row = session.ReadRows("Kunden", RowQuery.All, 0, 10).First(r => Equals(r.Values[0], 1L)).Values;
+                var at = session.Schema.Table("Kunden")!.Fields.ToList().FindIndex(f => f.Name == "Bild");
+                Assert.Equal("In der Kopie", row[1]);
+                Assert.Equal(expected, row[at]);
+            }
+        }
+
+        var stale = Open(file);
+        Remove(Table(stale, "Bestellungen"), 4);
+        Assert.Throws<FormatException>(() => Handler.SaveAs(Save(file, stale), json, ".accdb"));
+    }
+
     [Theory]
     [InlineData("jet4-types.mdb")]
     [InlineData("jet4-queries.mdb")]

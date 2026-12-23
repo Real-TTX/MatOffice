@@ -84,6 +84,12 @@ public interface IKindHandler
     /// </summary>
     (byte[] File, JsonObject Source)? WriteInto(byte[] original, string content, string extension) => throw new NotSupportedException();
 
+    /// <summary>
+    /// A file of <see cref="FileFormat.IntoFile"/> as another file (a copy, a download), with the changes of the content when there is one. Not complete: the new
+    /// file lacks what the kind does not show. Throws <see cref="FormatException"/> (also when the content belongs to another version of the file).
+    /// </summary>
+    (byte[] File, bool Complete) SaveAs(byte[] original, string? content, string extension) => throw new NotSupportedException();
+
     /// <summary>The text of the document (for the search and the description of a file), at most <paramref name="max"/> characters.</summary>
     string PlainText(string content, int max);
 }
