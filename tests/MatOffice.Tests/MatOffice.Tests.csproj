@@ -26,4 +26,8 @@
     <None Include="$(NuGetPackageRoot)matui/$(MatUiVersion)/staticwebassets/img/matui-icons.svg" Link="Fixtures/MatUi/matui-icons.svg" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="Fixtures\*.mdb" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

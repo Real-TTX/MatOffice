@@ -43,12 +43,19 @@ public static class BaseAccess
         return Snapshot.Of(session, null).Content.ToJsonString();
     });
 
-    /// <summary>A new file with what the content holds (tables, relationships, queries).</summary>
+    /// <summary>A new file with what the content holds of tables, relationships and queries (like the Excel export: without forms, reports and lookups).</summary>
     public static byte[] Export(string content, string extension) => Guarded(() =>
     {
         var format = extension == ".mdb" ? DatabaseFormat.Mdb : DatabaseFormat.Accdb;
         using var session = new DataSession(DataStore.CreateEmpty(), new DatabaseSchema(format, []));
         var root = Kinds.ParseObject(content);
+        root.Remove("forms");
+        root.Remove("reports");
+        foreach (var field in root["tables"]!.AsArray().SelectMany(t => t!["fields"]!.AsArray()))
+        {
+            field!["lookup"] = null;
+        }
+
         new Change(session, root, new BaseSource()).Apply();
         return AccessFiles.Write(session, null, format);
     });
@@ -522,7 +529,7 @@ public static class BaseAccess
             TablesBefore = session.Schema.Tables.Count;
 
             // both sides in the form of the content check, so that equal is equal
-            _beforeJson = (JsonObject)JsonNode.Parse(BaseNormalizer.Normalize((JsonObject)_before.Content.DeepClone()).ToJsonString())!;
+            _beforeJson = (JsonObject)JsonNode.Parse(BaseNormalizer.Normalize((JsonObject)JsonNode.Parse(_before.Content.ToJsonString())!).ToJsonString())!;
         }
 
         public int TablesBefore { get; }
@@ -557,6 +564,7 @@ public static class BaseAccess
                 _session.DeleteTable(table.Schema.Name);
             }
 
+            var related = false;
             foreach (var node in NowTables)
             {
                 var table = node!.AsObject();
@@ -568,8 +576,20 @@ public static class BaseAccess
                 else if (_beforeJson["tables"]!.AsArray().Select(t => t!.AsObject()).First(t => (string)t["id"]! == before.Id) is { } old && !SameDesign(old, table))
                 {
                     var design = Design(before, old, table, out var sources);
-                    _session.ChangeTable(before.Schema.Name, design, sources);
+                    if (!string.Equals(before.Schema.Name, design.Name, StringComparison.Ordinal))
+                    {
+                        _session.RenameTable(before.Schema.Name, design.Name);
+                    }
+
+                    _session.ChangeTable(design.Name, design, sources);
+                    related |= _session.Schema.Relationships.Any(r => string.Equals(r.PrimaryTable, design.Name, StringComparison.OrdinalIgnoreCase));
                 }
+            }
+
+            if (related)
+            {
+                // the related tables name the key of a table that was built anew
+                _session.SetRelationships([.. _session.Schema.Relationships]);
             }
 
             ApplyRows();
