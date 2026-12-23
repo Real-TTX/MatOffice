@@ -74,7 +74,7 @@ public sealed class OfficeFilesTests
         Assert.Equal(OfficeSaveStatus.Changed, (await OfficeFiles.SaveAsync(files, "db", first, content.ToJsonString(), overwrite: false)).Status);
         Assert.Equal(OfficeSaveStatus.Failed, (await OfficeFiles.SaveAsync(files, "db", first, content.ToJsonString(), overwrite: true)).Status);
         var copy = await OfficeFiles.CopyAsync(files, "db", content.ToJsonString());
-        Assert.Equal("Kasse (Kopie).accdb", copy.File!.Name);
+        Assert.Equal(Text.T("Office.Files.CopyName", "Kasse") + ".accdb", copy.File!.Name);
 
         // a copy in a conflict that is a new file says so; one made from the file itself, and a download, keep everything
         Assert.NotNull(copy.Notice);
