@@ -30,4 +30,9 @@
     <Content Include="Fixtures\*.mdb" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- the tests of Access files make and read them with the engine itself -->
+    <PackageReference Include="ThixData.Core" Version="$(ThixDataEngineVersion)" />
+  </ItemGroup>
+
 </Project>
