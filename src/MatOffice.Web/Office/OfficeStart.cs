@@ -20,6 +20,7 @@ public sealed record OfficeApp(DocumentKind Kind, string Filter, IReadOnlyList<s
     {
         DocumentKind.Sheets => "table",
         DocumentKind.Slides => "presentation",
+        DocumentKind.Base => "database",
         _ => "file-text",
     };
 
@@ -65,12 +66,13 @@ public static class OfficeStart
     /// <summary>How many templates of each app the row "Neu" shows after the blank files.</summary>
     public const int TemplatesPerApp = 1;
 
-    /// <summary>The apps of a host's files (Base has no file format of its own in a host): the same extensions MatCloud's file handlers name.</summary>
+    /// <summary>The apps of a host's files: the same extensions MatCloud's file handlers name.</summary>
     public static IReadOnlyList<OfficeApp> Apps { get; } =
     [
         new(DocumentKind.Docs, "text", ["docx"]),
         new(DocumentKind.Sheets, "table", ["xlsx", "csv", "tsv"]),
         new(DocumentKind.Slides, "presentation", ["pptx"]),
+        new(DocumentKind.Base, "database", ["accdb", "mdb"]),
     ];
 
     /// <summary>The app of a filter (<c>?kind=</c>), or null for all.</summary>

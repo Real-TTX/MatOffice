@@ -17,7 +17,7 @@ public sealed class OfficeModule : ICloudModule
     /// <summary>The app id of the module (MatCloud's contract 1.31.0: <c>CloudApps.Office</c>).</summary>
     public const string App = "office";
 
-    /// <summary>The kinds of files it opens: Texts, Tables, Presentations. A click on such a file in the Drive opens it here (rank over the Drive's preview).</summary>
+    /// <summary>The kinds of files it opens: Texts, Tables, Presentations, Databases (Access). A click on such a file in the Drive opens it here (rank over the Drive's preview).</summary>
     private const FileAction Actions = FileAction.View | FileAction.Edit | FileAction.Create;
 
     public static readonly IReadOnlyList<FileHandler> Handlers =
@@ -25,6 +25,7 @@ public sealed class OfficeModule : ICloudModule
         new($"{App}.text", "Texte", ["docx"], Actions, OfficeWeb.OpenPath, Icon: "file-text", Rank: 10, NewLabel: "Neues Dokument", NewExtension: "docx"),
         new($"{App}.table", "Tabellen", ["xlsx", "csv", "tsv"], Actions, OfficeWeb.OpenPath, Icon: "table", Rank: 10, NewLabel: "Neue Tabelle", NewExtension: "xlsx"),
         new($"{App}.presentation", "Präsentationen", ["pptx"], Actions, OfficeWeb.OpenPath, Icon: "presentation", Rank: 10, NewLabel: "Neue Präsentation", NewExtension: "pptx"),
+        new($"{App}.database", "Datenbanken", ["accdb", "mdb"], Actions, OfficeWeb.OpenPath, Icon: "database", Rank: 10, NewLabel: "Neue Datenbank", NewExtension: "accdb"),
     ];
 
     public string AppId => App;

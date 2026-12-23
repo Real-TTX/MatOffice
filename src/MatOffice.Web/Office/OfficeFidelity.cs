@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text.RegularExpressions;
+using MatOffice.Services.Formats.Base;
 
 namespace MatOffice.Office;
 
@@ -15,6 +16,12 @@ public static partial class OfficeFidelity
     public static IReadOnlyList<string> Losses(string extension, Stream content)
     {
         var ext = extension.TrimStart('.').ToLowerInvariant();
+        if (ext == "mdb")
+        {
+            var header = new byte[32];
+            return BaseAccess.IsAccess97(header.AsSpan(0, content.ReadAtLeast(header, header.Length, throwOnEndOfStream: false))) ? ["Office.Lossy.Access97"] : [];
+        }
+
         if (ext is not ("docx" or "xlsx" or "pptx"))
         {
             return [];

@@ -47,7 +47,7 @@ public static class HostEndpoints
                 var formats = new JsonArray();
                 foreach (var f in h.Formats.Append(Kinds.NativeFormat(h)))
                 {
-                    formats.Add(new JsonObject { ["ext"] = f.Extension, ["label"] = f.Label, ["mime"] = f.MimeType, ["open"] = f.CanImport, ["write"] = f.CanExport });
+                    formats.Add(new JsonObject { ["ext"] = f.Extension, ["label"] = f.Label, ["mime"] = f.MimeType, ["open"] = f.CanImport, ["write"] = f.CanExport && !f.IntoFile });
                 }
 
                 kinds.Add(new JsonObject

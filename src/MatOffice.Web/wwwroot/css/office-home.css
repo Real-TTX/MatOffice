@@ -7,15 +7,18 @@
 .mo-home--docs { --mo-home-app: #185abd; --mo-home-app-text: #185abd; }
 .mo-home--sheets { --mo-home-app: #107c41; --mo-home-app-text: #107c41; }
 .mo-home--slides { --mo-home-app: #c43e1c; --mo-home-app-text: #c43e1c; }
+.mo-home--base { --mo-home-app: #a4373a; --mo-home-app-text: #a4373a; }
 
 :root[data-theme="dark"] .mo-home--docs { --mo-home-app-text: #8ab4f8; }
 :root[data-theme="dark"] .mo-home--sheets { --mo-home-app-text: #6fcf97; }
 :root[data-theme="dark"] .mo-home--slides { --mo-home-app-text: #f4a183; }
+:root[data-theme="dark"] .mo-home--base { --mo-home-app-text: #ec8a8c; }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .mo-home--docs { --mo-home-app-text: #8ab4f8; }
   :root:not([data-theme="light"]) .mo-home--sheets { --mo-home-app-text: #6fcf97; }
   :root:not([data-theme="light"]) .mo-home--slides { --mo-home-app-text: #f4a183; }
+  :root:not([data-theme="light"]) .mo-home--base { --mo-home-app-text: #ec8a8c; }
 }
 
 /* the small icon of an app in a line (menu, filter, the line under a card) */

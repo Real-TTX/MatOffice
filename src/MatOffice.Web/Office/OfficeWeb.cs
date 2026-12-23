@@ -63,7 +63,7 @@ public static class OfficeWeb
             var saved = await OfficeFiles.SaveAsync(files, token, body.Version, content, body.Overwrite, http.RequestAborted);
             return saved.Status switch
             {
-                OfficeSaveStatus.Saved => Results.Json(new { revision = 1, version = saved.File?.Version, savedAt = DateTime.UtcNow }),
+                OfficeSaveStatus.Saved => Results.Json(new { revision = 1, version = saved.File?.Version, savedAt = DateTime.UtcNow, source = saved.Source }),
                 OfficeSaveStatus.Changed => Results.Json(new { revision = 1, error = saved.Error, hostChanged = true, canCopy = true, canOverwrite = saved.File?.CanWrite == true },
                     statusCode: StatusCodes.Status412PreconditionFailed),
                 OfficeSaveStatus.Failed => Results.Json(new { error = saved.Error }, statusCode: StatusCodes.Status422UnprocessableEntity),

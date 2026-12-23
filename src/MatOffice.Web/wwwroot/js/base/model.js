@@ -397,6 +397,9 @@ export function saveRecord(db, table, rowId, input, lang = 'en') {
     if (f.type === 'yesno' && (v === null || v === undefined)) v = false;
     values[f.id] = v ?? null;
   }
+  // a field of an Access file whose values the editor cannot show unchanged (BaseAccess.cs) keeps what the file has
+  const locked = existing && table.fields.find(f => f.locked && keyOf(values[f.id]) !== keyOf(existing.v[f.id] ?? null));
+  if (locked) return { ok: false, error: { code: 'FieldLocked', field: locked.id, args: [locked.name] } };
   const autos = table.fields.filter(f => f.type === 'autonumber');
   if (!existing) for (const f of autos) if (values[f.id] === null) values[f.id] = f.next ?? 1;
   const problem = checkRecord(db, table, values, existing ? existing.id : null, lang);

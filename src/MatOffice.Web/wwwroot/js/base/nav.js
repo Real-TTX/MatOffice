@@ -42,6 +42,7 @@ export class NavPane {
     const groups = [];
     for (const kind of OBJECT_KINDS) {
       if (this.only && this.only !== kind) continue;
+      if (this.app.inFile && (kind === 'forms' || kind === 'reports')) continue;
       const items = db[kind].filter(o => !this.filter || o.name.toLowerCase().includes(this.filter))
         .slice().sort((a, b) => a.name.localeCompare(b.name, this.app.lang, { sensitivity: 'base' }));
       const open = !collapsed.has(kind) || !!this.filter;

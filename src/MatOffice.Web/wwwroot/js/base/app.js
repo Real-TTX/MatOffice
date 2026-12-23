@@ -73,6 +73,12 @@ class App {
   }
 
   get readOnly() { return this.ctx.readOnly; }
+
+  /** The database belongs to an Access file (BaseAccess.cs): what such a file cannot take from here (forms, reports, lookups) is not offered. */
+  get inFile() { return !!this.db?.source; }
+
+  /** A save went into the file: which row of it is which row here (the next save is compared with that). */
+  fileSaved(source) { this.db.source = source; }
   get lang() { return lang(); }
   get activeView() { return this.active?.viewObj || null; }
 
@@ -163,6 +169,7 @@ class App {
         }
       }
     }
+    if (this.db.source) s.source = this.db.source;
     this.db = ensureShape(s);
   }
 
@@ -692,7 +699,8 @@ class App {
   info() {
     return el('dl', { class: 'mat-kv mo-base-kv' }, ...[
       [t('Base.Nav.Tables'), this.db.tables.length], [t('Base.Info.Records'), totalRecords(this.db).toLocaleString(this.lang)], [t('Base.Nav.Queries'), this.db.queries.length],
-      [t('Base.Nav.Forms'), this.db.forms.length], [t('Base.Nav.Reports'), this.db.reports.length], [t('Base.Info.Relationships'), this.db.relationships.length],
+      ...(this.inFile ? [[t('Base.File.KeptLabel'), this.db.source.kept]] : [[t('Base.Nav.Forms'), this.db.forms.length], [t('Base.Nav.Reports'), this.db.reports.length]]),
+      [t('Base.Info.Relationships'), this.db.relationships.length],
     ].flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: String(v) })]));
   }
 
@@ -717,6 +725,7 @@ startEditor({
   mount: ctx => app.mount(ctx),
   getContent: () => app.db,
   setContent: content => app.setContent(content),
+  fileSaved: source => app.fileSaved(source),
   thumbnail: () => thumbnail(app),
   print: () => app.print(),
   info: () => app.info(),

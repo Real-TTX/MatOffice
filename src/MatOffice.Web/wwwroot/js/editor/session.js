@@ -78,6 +78,7 @@ export class EditorSession extends EventTarget {
       this.overwrite = false;
       this.revision = answer.revision;
       if (answer.version !== undefined) this.doc.version = answer.version;
+      if (answer.source) this.app.fileSaved?.(answer.source);
       this.clearPending();
       this.set('saved');
       this.dispatchEvent(new CustomEvent('saved', { detail: answer }));

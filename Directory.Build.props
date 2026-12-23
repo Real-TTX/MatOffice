@@ -42,6 +42,8 @@
   <!-- MatUi, the toolkit of MatDesign, from its NuGet package (nuget.config): raise the version to take a new one, never copy it into wwwroot. -->
   <PropertyGroup>
     <MatUiVersion>0.18.1</MatUiVersion>
+    <!-- ThixData's engine from ThixOffice (tag ThixData.Engine/v<version>): Access files in Base -->
+    <ThixDataEngineVersion>1.1.0</ThixDataEngineVersion>
   </PropertyGroup>
 
   <!-- The version of the MatCloud module office (MatOffice.Web + MatOffice.CloudModule), its own SemVer: src/MatOffice.Module.props sets it. -->

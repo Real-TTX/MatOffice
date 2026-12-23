@@ -44,6 +44,7 @@ namespace MatOffice.Services.Formats.Base;
 ///                 "width": 718, "grouping": [{ "field": "Category", "header": true, "footer": true, "desc": false, "keepTogether": false }],
 ///                 "sorting": [{ "field": "Name", "desc": false }],
 ///                 "sections": { "reportHeader", "pageHeader", "groupHeaders": [Section …], "detail", "groupFooters": [Section …], "pageFooter", "reportFooter" } }],
+///   "source": { … },                                         // only a database that belongs to an Access file: BaseSource; its fields may have "locked": true
 ///   "ui": { "nav": { "collapsed": ["forms"], "width": 240, "hidden": false }, "relationships": { "t1": { "x": 40, "y": 30 } } }
 /// }
 /// Section = { "height": 300, "visible": true, "back": null, "controls": [Control] }
@@ -78,6 +79,8 @@ public sealed class BaseHandler : IKindHandler
     public IReadOnlyList<FileFormat> Formats { get; } =
     [
         new(".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Excel", CanImport: true, CanExport: true),
+        new(".accdb", "application/vnd.ms-access", "Access", CanImport: true, CanExport: true) { IntoFile = true },
+        new(".mdb", "application/vnd.ms-access", "Access 2000–2003", CanImport: true, CanExport: true) { IntoFile = true },
     ];
 
     public IReadOnlyList<KindTemplate> Templates => BaseTemplates.List;
@@ -107,12 +110,32 @@ public sealed class BaseHandler : IKindHandler
     public string Import(Stream input, string extension) => Kinds.NormalizeExtension(extension) switch
     {
         ".xlsx" => BaseXlsx.Import(input),
+        ".accdb" or ".mdb" => WithoutSource(BaseAccess.Import(input)),
         _ => throw new FormatException(Text.T("Documents.Import.NotSupported")),
     };
+
+    public string ImportForSaving(Stream input, string extension)
+        => BaseAccess.IsAccess(Kinds.NormalizeExtension(extension)) ? BaseAccess.Import(input) : Import(input, extension);
+
+    public (byte[] File, JsonObject Source)? WriteInto(byte[] original, string content, string extension) => BaseAccess.WriteInto(original, content);
+
+    /// <summary>A database of its own (an import, a copy in MatOffice's library): it belongs to no file, so nothing in it is locked.</summary>
+    private static string WithoutSource(string content)
+    {
+        var root = Kinds.ParseObject(content);
+        root.Remove("source");
+        foreach (var field in (root["tables"] as JsonArray ?? []).SelectMany(t => t!["fields"]!.AsArray()))
+        {
+            field!.AsObject().Remove("locked");
+        }
+
+        return root.ToJsonString();
+    }
 
     public byte[] Export(string content, string extension, string name) => Kinds.NormalizeExtension(extension) switch
     {
         ".xlsx" => BaseXlsx.Export(content),
+        ".accdb" or ".mdb" => BaseAccess.Export(content, Kinds.NormalizeExtension(extension)),
         _ => throw new FormatException(Text.T("Documents.Export.NotSupported")),
     };
 

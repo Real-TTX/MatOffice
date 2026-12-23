@@ -26,7 +26,11 @@ public enum OfficeSaveStatus
 }
 
 /// <summary>The answer of a save; for a copy also the address that opens it in the editor.</summary>
-public sealed record OfficeSave(OfficeSaveStatus Status, OfficeFile? File = null, string? Error = null, string? OpenUrl = null);
+public sealed record OfficeSave(OfficeSaveStatus Status, OfficeFile? File = null, string? Error = null, string? OpenUrl = null)
+{
+    /// <summary>A file saved into itself (Access): which part of the file is which part of the content now; the editor passes it back with the next save.</summary>
+    public System.Text.Json.Nodes.JsonObject? Source { get; init; }
+}
 
 /// <summary>
 /// The files a host hands over to the editors (<c>/Office/Open?file=…</c>): MatCloud's adapter answers it over the files of other modules (the Drive). The token

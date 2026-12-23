@@ -6,7 +6,14 @@ using MatOffice.Data;
 namespace MatOffice.Services.Formats;
 
 /// <summary>A file format a kind can read (import, open from a host) and/or write (export, save back to a host).</summary>
-public sealed record FileFormat(string Extension, string MimeType, string Label, bool CanImport, bool CanExport);
+public sealed record FileFormat(string Extension, string MimeType, string Label, bool CanImport, bool CanExport)
+{
+    /// <summary>
+    /// A file of this format holds more than the kind shows (an Access file its forms and macros): a save changes the file it came from
+    /// (<see cref="IKindHandler.WriteInto"/>), writing it anew is for new files only.
+    /// </summary>
+    public bool IntoFile { get; init; }
+}
 
 /// <summary>A template a new document can start from. <see cref="Name"/> and <see cref="Description"/> are keys of the text catalog.</summary>
 public sealed record KindTemplate(string Id, string Name, string Description, string Icon = "file");
@@ -67,6 +74,15 @@ public interface IKindHandler
 
     /// <summary>Writes the content as a file of one of <see cref="Formats"/>. Throws <see cref="FormatException"/>.</summary>
     byte[] Export(string content, string extension, string name);
+
+    /// <summary>Reads a file that is saved back into itself (<see cref="FileFormat.IntoFile"/>): the content says which part of the file each of its parts is.</summary>
+    string ImportForSaving(Stream input, string extension) => Import(input, extension);
+
+    /// <summary>
+    /// The content written into the file it was read from (<see cref="FileFormat.IntoFile"/>), with the <c>source</c> the editor goes on with; null when the file
+    /// holds it already. Throws <see cref="FormatException"/>.
+    /// </summary>
+    (byte[] File, JsonObject Source)? WriteInto(byte[] original, string content, string extension) => throw new NotSupportedException();
 
     /// <summary>The text of the document (for the search and the description of a file), at most <paramref name="max"/> characters.</summary>
     string PlainText(string content, int max);
@@ -134,12 +150,12 @@ public static class Kinds
     }
 
     /// <summary>Reads a file (native or foreign) into normalized content.</summary>
-    public static ContentCheck Read(IKindHandler h, Stream input, string extension)
+    public static ContentCheck Read(IKindHandler h, Stream input, string extension, bool forSaving = false)
     {
         var ext = NormalizeExtension(extension);
         try
         {
-            var raw = ext == h.NativeExtension ? NativeFile.Read(input, h.Kind) : h.Import(input, ext);
+            var raw = ext == h.NativeExtension ? NativeFile.Read(input, h.Kind) : forSaving ? h.ImportForSaving(input, ext) : h.Import(input, ext);
             return h.Normalize(raw);
         }
         catch (FormatException ex)
@@ -158,6 +174,9 @@ public static class Kinds
         var ext = NormalizeExtension(extension);
         return ext == h.NativeExtension ? NativeFile.Write(h.Kind, content, name) : h.Export(content, ext, name);
     }
+
+    /// <summary>Whether a host's file of the format is changed in place of being written anew (<see cref="FileFormat.IntoFile"/>).</summary>
+    public static bool IsIntoFile(IKindHandler h, string extension) => h.Formats.Any(f => f.IntoFile && f.Extension == NormalizeExtension(extension));
 
     /// <summary>The MIME type of a format of a kind.</summary>
     public static string MimeOf(IKindHandler h, string extension)

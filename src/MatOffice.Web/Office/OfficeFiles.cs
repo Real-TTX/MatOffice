@@ -91,10 +91,15 @@ public static class OfficeFiles
 
             if (file.CanWrite && CanWriteFormat(handler.Kind, ext))
             {
-                using var bytes = new MemoryStream(Kinds.Write(handler, blank.Json!, ext, name));
+                var made = Kinds.Write(handler, blank.Json!, ext, name);
+                using var bytes = new MemoryStream(made);
                 if (await files.SaveAsync(token, bytes, file.Version, ct) is { Status: OfficeSaveStatus.Saved, File: { } written })
                 {
                     file = written;
+                    if (Kinds.IsIntoFile(handler, ext))
+                    {
+                        blank = Kinds.Read(handler, new MemoryStream(made), ext, forSaving: true);
+                    }
                 }
             }
 
@@ -104,7 +109,7 @@ public static class OfficeFiles
         buffer.Position = 0;
         var losses = file.CanWrite ? OfficeFidelity.Losses(ext, buffer) : [];
         buffer.Position = 0;
-        var check = Kinds.Read(handler, buffer, ext);
+        var check = Kinds.Read(handler, buffer, ext, forSaving: true);
         return check.Ok
             ? Outcome<OfficeFileContent>.Success(new OfficeFileContent(handler.Kind, name, file.Name, ext, check.Json!, file, losses))
             : Outcome<OfficeFileContent>.Fail(check.Error!);
@@ -128,6 +133,11 @@ public static class OfficeFiles
             return new OfficeSave(OfficeSaveStatus.Failed, Error: Text.T("Office.Files.ReadOnly"));
         }
 
+        if (Kinds.IsIntoFile(kind.Handler, ext))
+        {
+            return await SaveIntoAsync(files, token, file, kind.Handler, ext, version, content, overwrite, ct);
+        }
+
         if (Write(kind.Handler, content, ext, Path.GetFileNameWithoutExtension(file.Name)) is not { } bytes)
         {
             return new OfficeSave(OfficeSaveStatus.Failed, Error: Text.T("Office.Files.Invalid"));
@@ -136,6 +146,62 @@ public static class OfficeFiles
         using var stream = new MemoryStream(bytes);
         var saved = await files.SaveAsync(token, stream, overwrite ? null : version ?? file.Version, ct);
         return saved.Status == OfficeSaveStatus.Changed ? saved with { Error = Text.T("Office.Files.Changed") } : saved;
+    }
+
+    /// <summary>
+    /// Saves into a file that holds more than the editor shows (an Access file): the version the editor started from is read and only what differs is changed.
+    /// Another version has other rows, so it cannot be overwritten: the person keeps their state as a copy or takes the new one.
+    /// </summary>
+    private static async Task<OfficeSave> SaveIntoAsync(IOfficeFiles files, string token, OfficeFile file, IKindHandler handler, string extension, string? version, string content,
+        bool overwrite, CancellationToken ct)
+    {
+        if (version is not null && version != file.Version)
+        {
+            return overwrite
+                ? new OfficeSave(OfficeSaveStatus.Failed, Error: Text.T("Office.Files.NoOverwrite"))
+                : new OfficeSave(OfficeSaveStatus.Changed, file, Error: Text.T("Office.Files.Changed"));
+        }
+
+        using var original = new MemoryStream();
+        await using (var stream = await files.OpenReadAsync(token, ct))
+        {
+            if (stream is null)
+            {
+                return new OfficeSave(OfficeSaveStatus.Missing);
+            }
+
+            await stream.CopyToAsync(original, ct);
+        }
+
+        var check = handler.Normalize(content);
+        if (!check.Ok)
+        {
+            return new OfficeSave(OfficeSaveStatus.Failed, Error: check.Error);
+        }
+
+        (byte[] File, JsonObject Source)? result;
+        try
+        {
+            result = handler.WriteInto(original.ToArray(), check.Json!, extension);
+        }
+        catch (Services.Formats.FormatException ex)
+        {
+            return new OfficeSave(OfficeSaveStatus.Failed, Error: ex.Message);
+        }
+
+        if (result is not { } changed)
+        {
+            return new OfficeSave(OfficeSaveStatus.Saved, file);
+        }
+
+        using var bytes = new MemoryStream(changed.File);
+        var saved = await files.SaveAsync(token, bytes, file.Version, ct);
+        return saved.Status switch
+        {
+            OfficeSaveStatus.Saved => saved with { Source = changed.Source },
+            OfficeSaveStatus.Changed => saved with { Error = Text.T("Office.Files.Changed") },
+            _ => saved,
+        };
     }
 
     /// <summary>

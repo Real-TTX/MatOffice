@@ -98,7 +98,7 @@ export class TableRecordset extends Recordset {
     const t = this.table;
     if (!t) { this.columns = []; this.rows = []; return; }
     this.columns = t.fields.map(f => ({
-      key: f.id, skey: f.id, name: f.name, caption: f.caption || f.name, type: f.type, field: f, editable: f.type !== 'autonumber', align: f.lookup ? 'left' : alignOf(f.type),
+      key: f.id, skey: f.id, name: f.name, caption: f.caption || f.name, type: f.type, field: f, editable: f.type !== 'autonumber' && !f.locked, align: f.lookup ? 'left' : alignOf(f.type),
     }));
     const fixed = this.fixed ? Object.entries(this.fixed) : null;
     const rows = fixed ? t.rows.filter(r => fixed.every(([k, v]) => keyOf(r.v[k]) === keyOf(v) && keyOf(v) !== null)) : t.rows;

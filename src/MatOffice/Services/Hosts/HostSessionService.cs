@@ -90,7 +90,7 @@ public static class HostSessionService
             back = r.AbsoluteUri;
         }
 
-        var canWrite = request.CanWrite && found.Format.CanExport;
+        var canWrite = request.CanWrite && found.Format is { CanExport: true, IntoFile: false }; // a file saved into itself (Access) opens to read here
         var session = new HostSession
         {
             HostClientId = client.Id,

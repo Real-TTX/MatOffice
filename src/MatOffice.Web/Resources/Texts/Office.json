@@ -1,4 +1,6 @@
 {
+  "Office.Files.NoOverwrite": { "en": "An Access file that was changed meanwhile cannot be overwritten. Save your state as a copy.", "de": "Eine Access-Datei, die inzwischen geändert wurde, lässt sich nicht überschreiben. Speichere deinen Stand als Kopie." },
+  "Office.Lossy.Access97": { "en": "the format of Access 97", "de": "das Format von Access 97" },
   "Office.Files.Unknown": { "en": "MatOffice cannot open files of the type '{0}'.", "de": "MatOffice kann Dateien vom Typ „{0}“ nicht öffnen." },
   "Office.Files.NoExport": { "en": "MatOffice cannot write files of the type '{0}'.", "de": "MatOffice kann keine Dateien vom Typ „{0}“ schreiben." },
   "Office.Files.Gone": { "en": "The file is no longer there, or you may not open it.", "de": "Die Datei ist nicht mehr da, oder du darfst sie nicht öffnen." },

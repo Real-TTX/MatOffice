@@ -141,6 +141,7 @@ function childOf(db, tableId) {
 }
 
 function limitObjects(app, kind) {
+  if (app.inFile && (kind === 'forms' || kind === 'reports')) { app.toast(t('Base.File.NoForms'), 'info'); return false; }
   if (app.db[kind].length >= LIMITS.objects) { app.toast(t('Base.Err.TooManyObjects', LIMITS.objects), 'warning'); return false; }
   return !app.readOnly;
 }
@@ -485,6 +486,7 @@ export async function reportWizard(app) {
  * a field that is shown) or a list of values. Optionally a relationship with referential integrity (Enable Data Integrity).
  */
 export async function lookupWizard(app, table, fieldId, { name: wish = null, index = null } = {}) {
+  if (app.inFile) { app.toast(t('Base.File.NoLookup'), 'info'); return null; }
   if (app.readOnly) return false;
   const db = app.db;
   const existing = fieldId ? fieldById(table, fieldId) : null;

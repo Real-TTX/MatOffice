@@ -461,7 +461,7 @@ function execSelect(db, s, ctx) {
     }
     const known = field ? null : exprType(c.e, sources, aliases);
     const type = field?.type || (known && known !== 'text' ? known : inferType(rows, i));
-    const editable = single && source !== null && !!sources[source].table && field && field.type !== 'autonumber';
+    const editable = single && source !== null && !!sources[source].table && field && field.type !== 'autonumber' && !field.locked;
     return { name: c.name, type, field, source, key: field?.id ?? null, editable: !!editable };
   });
   for (const r of rows) delete r.env;

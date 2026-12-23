@@ -1,4 +1,8 @@
 {
+  "Js.Base.File.NoForms": { "en": "Forms and reports cannot be saved into an Access file here.", "de": "Formulare und Berichte lassen sich hier nicht in eine Access-Datei speichern." },
+  "Js.Base.File.NoLookup": { "en": "Lookup fields cannot be saved into an Access file here.", "de": "Nachschlagefelder lassen sich hier nicht in eine Access-Datei speichern." },
+  "Js.Base.File.KeptLabel": { "en": "Other objects in the file (forms, reports, macros …)", "de": "Weitere Objekte in der Datei (Formulare, Berichte, Makros …)" },
+  "Js.Base.Err.FieldLocked": { "en": "The field “{0}” can only be read here.", "de": "Das Feld „{0}“ lässt sich hier nur lesen." },
   "Js.Base.AppName": { "en": "MatOffice Base", "de": "MatOffice Datenbank" },
   "Js.Base.Yes": { "en": "Yes", "de": "Ja" },
   "Js.Base.No": { "en": "No", "de": "Nein" },

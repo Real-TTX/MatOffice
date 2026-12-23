@@ -187,7 +187,7 @@ public static partial class BaseNormalizer
 
         ui["relationships"] = positions;
 
-        return new JsonObject
+        var result = new JsonObject
         {
             ["version"] = 1,
             ["settings"] = new JsonObject { ["currency"] = currency },
@@ -198,6 +198,12 @@ public static partial class BaseNormalizer
             ["reports"] = reports,
             ["ui"] = ui,
         };
+        if (root["source"] is JsonObject source)
+        {
+            result["source"] = (BaseSource.Parse(source) ?? throw Shape("source")).ToJson();
+        }
+
+        return result;
     }
 
     // ---- tables -------------------------------------------------------------------------------------------------------------
@@ -387,6 +393,11 @@ public static partial class BaseNormalizer
         o["validationText"] = Text(f["validationText"], path + ".validationText", 255);
         o["inputMask"] = Text(f["inputMask"], path + ".inputMask", 64);
         o["lookup"] = type == "autonumber" ? null : Lookup(f["lookup"] as JsonObject, path + ".lookup");
+        if (Bool(f["locked"], path + ".locked", false))
+        {
+            o["locked"] = true;
+        }
+
         return o;
     }
 
@@ -1002,7 +1013,7 @@ public static partial class BaseNormalizer
         return CleanExpr(s);
     }
 
-    private static string CleanExpr(string s) => ScriptRegex().Replace(ControlCharRegex().Replace(s, string.Empty), string.Empty);
+    public static string CleanExpr(string s) => ScriptRegex().Replace(ControlCharRegex().Replace(s, string.Empty), string.Empty);
 
     /// <summary>A text without markup and control characters (line breaks are kept in long texts).</summary>
     public static string CleanText(string s, int max, bool multiline = false)
