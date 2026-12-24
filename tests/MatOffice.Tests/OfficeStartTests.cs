@@ -7,6 +7,14 @@ using MatOffice.Office;
 using MatOffice.Services.Formats;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Abstractions;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewEngines;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -181,6 +189,28 @@ public sealed partial class OfficeStartTests
 
         var none = WebUtility.HtmlDecode(await app.GetTestClient().GetStringAsync("/Office?q=xyz"));
         Assert.Contains("Nichts gefunden", none, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_menu_speaks_the_language_of_the_host_wherever_the_host_draws_it()
+    {
+        await using var app = await StartAsync(new StartFiles());
+        using var scope = app.Services.CreateScope();
+        using var english = Culture("en");
+
+        // MatCloud draws the menu in its own layout, on every page: apart from the page of /Office, which sets the language for itself
+        var http = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
+        http.Request.Path = "/Office";
+        http.Request.QueryString = new QueryString("?kind=database");
+        var action = new ActionContext(http, new RouteData(), new ActionDescriptor());
+        var view = scope.ServiceProvider.GetRequiredService<ICompositeViewEngine>().GetView(null, "/Pages/Shared/_OfficeMenu.cshtml", false).View!;
+        await using var html = new StringWriter();
+        await view.RenderAsync(new ViewContext(action, view, new ViewDataDictionary<bool>(new EmptyModelMetadataProvider(), new ModelStateDictionary()) { Model = true },
+            new TempDataDictionary(http, scope.ServiceProvider.GetRequiredService<ITempDataProvider>()), html, new HtmlHelperOptions()));
+
+        var names = Regex.Matches(WebUtility.HtmlDecode(html.ToString()), "<span>([^<]+)</span>").Select(m => m.Groups[1].Value);
+        Assert.Equal(["Übersicht", "Texte", "Tabellen", "Präsentationen", "Datenbanken"], names);
+        Assert.Equal("en-GB", CultureInfo.CurrentUICulture.Name);   // the rest of the host's page keeps its own
     }
 
     [Fact]

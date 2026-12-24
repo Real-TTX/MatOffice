@@ -1,9 +1,12 @@
 @model bool
+@inject MatOffice.Hosting.IOfficeShell Shell
 @*
     The menu of /Office in a host's switcher of menus (MatCloud). Model: whether it is the menu shown. The overview (new files, recent files) and the same list
     for one app (?kind=); the files themselves are opened from the list or from where they are (the Drive).
 *@
 @{
+    // the host's language, set here too: the host draws the menu in its own layout, apart from the page of /Office
+    MatOffice.Office.OfficeWeb.UseLanguage(Shell);
     var path = Context.Request.Path.Value ?? "/";
     var onHome = path.Equals(MatOffice.Office.OfficeWeb.Home, StringComparison.OrdinalIgnoreCase);
     var current = onHome ? MatOffice.Office.OfficeStart.AppOf(Context.Request.Query["kind"].ToString()) : null;
